@@ -20,7 +20,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
@@ -31,7 +30,7 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 /** 全部客户端 mod-bus 注册集中于此；按 Dist.CLIENT 订阅，专用服务端不会加载本类。 */
-@EventBusSubscriber(value = Dist.CLIENT, bus = Bus.MOD, modid = KryptonMod.MODID)
+@EventBusSubscriber(value = Dist.CLIENT, modid = KryptonMod.MOD_ID)
 public final class ClientModInit {
    static {
       // 类加载即安装桥接实现，早于任何玩家 tick 中的客户端状态查询
@@ -44,7 +43,7 @@ public final class ClientModInit {
    @SubscribeEvent
    public static void onClientSetup(FMLClientSetupEvent event) {
       ModList.get()
-         .getModContainerById(KryptonMod.MODID)
+         .getModContainerById(KryptonMod.MOD_ID)
          .ifPresent(container -> container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new));
       ClientSetupHandler.onClientSetup(event);
    }

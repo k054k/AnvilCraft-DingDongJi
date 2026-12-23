@@ -3,7 +3,6 @@ package com.dingdongji.mod.mixin.client;
 import com.dingdongji.mod.client.ClientBeaconTracker;
 import com.dingdongji.mod.util.BeaconBaseHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.inventory.BeaconMenu;
 import net.minecraft.world.level.block.Blocks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

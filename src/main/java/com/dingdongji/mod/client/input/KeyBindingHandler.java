@@ -7,19 +7,16 @@ import com.dingdongji.mod.item.ModItems;
 import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import net.neoforged.neoforge.client.event.InputEvent.Key;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(
-   value = {Dist.CLIENT},
-   bus = Bus.GAME
+   value = {Dist.CLIENT}
 )
 public class KeyBindingHandler {
    private static boolean altWheelOpened = false;
@@ -39,10 +36,10 @@ public class KeyBindingHandler {
          if (wheelDown && !altWheelOpened && !armorWheelOpened && mc.screen == null) {
             ItemStack mainHand = mc.player.getMainHandItem();
             ItemStack offhand = mc.player.getOffhandItem();
-            if (mainHand.is((Item)ModItems.CREATE_TEMPLATE.get())) {
+            if (mainHand.is(ModItems.CREATE_TEMPLATE.get())) {
                CreateTemplateWheel.press(InteractionHand.MAIN_HAND);
                altWheelOpened = true;
-            } else if (offhand.is((Item)ModItems.CREATE_TEMPLATE.get())) {
+            } else if (offhand.is(ModItems.CREATE_TEMPLATE.get())) {
                CreateTemplateWheel.press(InteractionHand.OFF_HAND);
                altWheelOpened = true;
             } else if (ArmorFunctionWheel.supports(mainHand)) {

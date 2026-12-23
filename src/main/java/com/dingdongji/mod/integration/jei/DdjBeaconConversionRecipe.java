@@ -47,8 +47,8 @@ public final class DdjBeaconConversionRecipe extends BeaconConversionRecipe {
       Item cursedGoldIngot = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "cursed_gold_ingot"));
       ItemStack inscribedBeacon = new ItemStack(ModBlocks.ANCHORED_BEACON.get());
       ItemStack corruptedBeacon = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "corrupted_beacon")));
-      Block cursedHeavy = (Block) ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
-      Block enchantedHeavy = (Block) ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
+      Block cursedHeavy = ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
+      Block enchantedHeavy = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
 
       float[] enchantedChances = {0.02F, 0.05F, 0.2F, 1.0F};
       float[] heavyChances = {0.18F, 0.45F, 1.0F};

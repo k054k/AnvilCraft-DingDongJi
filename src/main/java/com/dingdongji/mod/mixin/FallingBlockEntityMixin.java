@@ -7,7 +7,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,7 +28,7 @@ public abstract class FallingBlockEntityMixin {
    )
    private void checkJiAnvil(CallbackInfo ci) {
       BlockState bs = this.getBlockState();
-      this.ddj$isJiAnvil = bs != null && bs.is((Block)ModBlocks.JI_ANVIL.get());
+      this.ddj$isJiAnvil = bs != null && bs.is(ModBlocks.JI_ANVIL.get());
    }
 
    // 1.21.1 落地放置实际调用的是 Level#setBlock(BlockPos, BlockState, int)（原版 flags=3），

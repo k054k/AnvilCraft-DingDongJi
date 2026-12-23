@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.Level;
 
@@ -25,7 +24,7 @@ public class WhiteHoleSwordItem extends SwordItem {
             .rarity(Rarity.EPIC)
             .fireResistant()
             .attributes(SwordItem.createAttributes(Tiers.WOOD, attackDamage, -2.4F))
-            .component((DataComponentType)ModComponents.ACCUMULATE.get(), AccumulateData.DEFAULT)
+            .component(ModComponents.ACCUMULATE.get(), AccumulateData.DEFAULT)
             .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
       );
    }
@@ -36,7 +35,7 @@ public class WhiteHoleSwordItem extends SwordItem {
          if (data != null) {
             int ticks = data.ticks();
             if (ticks < 2147000000) {
-               stack.set((DataComponentType)ModComponents.ACCUMULATE.get(), new AccumulateData(ticks + 1));
+               stack.set(ModComponents.ACCUMULATE.get(), new AccumulateData(ticks + 1));
             }
          }
       }
@@ -46,7 +45,7 @@ public class WhiteHoleSwordItem extends SwordItem {
       AccumulateData data = (AccumulateData)stack.get((DataComponentType)ModComponents.ACCUMULATE.get());
       if (data != null && data.ticks() > 0) {
          int totalTicks = data.ticks();
-         stack.set((DataComponentType)ModComponents.ACCUMULATE.get(), new AccumulateData(totalTicks / 2));
+         stack.set(ModComponents.ACCUMULATE.get(), new AccumulateData(totalTicks / 2));
          float bonusDamage = (float)totalTicks * 0.01F;
          if (bonusDamage > 0.0F && target.isAlive()) {
             float newHealth = target.getHealth() - bonusDamage;

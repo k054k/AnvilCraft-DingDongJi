@@ -7,8 +7,6 @@ import com.dingdongji.mod.network.SelectTemplateModePacket;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -44,12 +42,12 @@ public abstract class SmithingScreensMixin {
             return;
          }
 
-         CreateTemplateMode mode = (CreateTemplateMode) hovered.getOrDefault(
-            (DataComponentType) ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
+         CreateTemplateMode mode = hovered.getOrDefault(
+             ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
          );
          AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
          int containerId = screen.getMenu().containerId;
-         PacketDistributor.sendToServer(new SelectTemplateModePacket(containerId, mode.mode()), new CustomPacketPayload[0]);
+         PacketDistributor.sendToServer(new SelectTemplateModePacket(containerId, mode.mode()));
 
          // 仅超限台菜单存在 selectedTemplate 字段；相邻台走到 isInstance 判定即跳过
          try {

@@ -4,7 +4,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 
@@ -17,7 +16,7 @@ public record ArmorFunctionSelectPacket(InteractionHand hand, int state) impleme
    public static final StreamCodec<RegistryFriendlyByteBuf, ArmorFunctionSelectPacket> STREAM_CODEC = StreamCodec.composite(
       new StreamCodec<RegistryFriendlyByteBuf, InteractionHand>() {
          public InteractionHand decode(RegistryFriendlyByteBuf buf) {
-            return (InteractionHand)buf.readEnum(InteractionHand.class);
+            return buf.readEnum(InteractionHand.class);
          }
 
          public void encode(RegistryFriendlyByteBuf buf, InteractionHand hand) {

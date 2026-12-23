@@ -41,15 +41,15 @@ public class ModNetwork {
 
    private static void handleAbilityToggle(ServerPlayer player, boolean doublePress) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      if (boots.is((Item)ModItems.ROYAL_STEEL_BOOTS.get())) {
+      if (boots.is(ModItems.ROYAL_STEEL_BOOTS.get())) {
          ModArmorSetHandler.toggleComfortable(player);
-      } else if (boots.is((Item)ModItems.EMBER_METAL_BOOTS.get())) {
+      } else if (boots.is(ModItems.EMBER_METAL_BOOTS.get())) {
          ModArmorSetHandler.toggleLavaWalker(player);
-      } else if (boots.is((Item)ModItems.FROST_METAL_BOOTS.get())) {
+      } else if (boots.is(ModItems.FROST_METAL_BOOTS.get())) {
          ModArmorSetHandler.toggleFrostSlide(player);
-      } else if (boots.is((Item)ModItems.SPECTRAL_BOOTS.get())) {
+      } else if (boots.is(ModItems.SPECTRAL_BOOTS.get())) {
          ModArmorSetHandler.togglePhaseVertical(player);
-      } else if (boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      } else if (boots.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          ModArmorSetHandler.toggleIonocraftFlight(player);
       } else {
          // No recognized boots equipped: the client may have optimistically

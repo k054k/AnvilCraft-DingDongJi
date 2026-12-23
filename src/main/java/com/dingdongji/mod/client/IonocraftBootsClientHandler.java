@@ -8,13 +8,11 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -106,13 +104,13 @@ public class IonocraftBootsClientHandler {
 
    private static boolean isWearingTranscendiumBoots(Player player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      return boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get());
+      return boots.is(ModItems.TRANSCENDIUM_BOOTS.get());
    }
 
    private static void spawnBootsParticles(ClientLevel level, Player player, RandomSource random) {
-      float yawRad = (float)Math.toRadians((double)player.yBodyRot);
-      double cosYaw = Math.cos((double)yawRad);
-      double sinYaw = Math.sin((double)yawRad);
+      float yawRad = (float)Math.toRadians(player.yBodyRot);
+      double cosYaw = Math.cos(yawRad);
+      double sinYaw = Math.sin(yawRad);
       float limbPos = 0.0F;
       float limbSpeed = 0.0F;
 
@@ -122,7 +120,7 @@ public class IonocraftBootsClientHandler {
       } catch (Exception var31) {
       }
 
-      double legSwing = (double)(Mth.cos(limbPos * 0.6662F) * 1.4F * limbSpeed);
+      double legSwing = Mth.cos(limbPos * 0.6662F) * 1.4F * limbSpeed;
       double footLift = (double)(Math.abs(Mth.sin(limbPos * 0.6662F)) * 1.4F * limbSpeed) * 0.15;
       double side = 0.12;
       double fwdK = 0.45;
@@ -134,7 +132,7 @@ public class IonocraftBootsClientHandler {
          double worldZ = player.getZ() + f[0] * sinYaw + f[1] * cosYaw;
          double worldY = footY + f[2];
          level.addParticle(
-            (ParticleOptions)ModParticles.IONOCRAFT_BOOTS_EXHAUST.get(),
+             ModParticles.IONOCRAFT_BOOTS_EXHAUST.get(),
             true,
             worldX + random.nextGaussian() * 0.02,
             worldY + random.nextGaussian() * 0.02,

@@ -93,7 +93,7 @@ public record SelectTemplateModePacket(int containerId, String mode) implements 
                      if (o instanceof ItemStack) {
                         ItemStack t = (ItemStack)o;
                         if (ModItems.isCreateTemplate(t)) {
-                           CreateTemplateMode m = (CreateTemplateMode)t.getOrDefault(
+                           CreateTemplateMode m = t.getOrDefault(
                               (DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
                            );
                            if (m.mode().equals(mode)) {

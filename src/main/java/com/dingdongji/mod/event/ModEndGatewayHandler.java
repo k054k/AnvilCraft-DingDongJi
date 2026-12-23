@@ -1,9 +1,7 @@
 package com.dingdongji.mod.event;
 
 import com.dingdongji.mod.init.ModRecipes;
-import com.dingdongji.mod.item.ModItems;
 import com.dingdongji.mod.recipe.ItemPortalConversionRecipe;
-import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -40,7 +38,7 @@ public final class ModEndGatewayHandler {
    /** 末地尘：AnvilCraft 的 end_dust，未安装时退化为原版末地石。 */
    private static Item dustItem() {
       if (cachedDustItem == null) {
-         Item item = (Item)BuiltInRegistries.ITEM.get(ResourceLocation.parse("anvilcraft:end_dust"));
+         Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse("anvilcraft:end_dust"));
          cachedDustItem = item == Items.AIR ? Items.END_STONE : item;
       }
       return cachedDustItem;
@@ -50,7 +48,7 @@ public final class ModEndGatewayHandler {
     *  ItemPortalConversionRecipe。空返回 = 没有适用配方。 */
    private static ItemPortalConversionRecipe findRecipe(ServerLevel level, ItemStack input) {
       RecipeType<ItemPortalConversionRecipe> type =
-         (RecipeType<ItemPortalConversionRecipe>)ModRecipes.ITEM_PORTAL_CONVERSION_TYPE.get();
+          ModRecipes.ITEM_PORTAL_CONVERSION_TYPE.get();
       for (var holder : level.getRecipeManager().getAllRecipesFor(type)) {
          ItemPortalConversionRecipe r = holder.value();
          if (r.matchesItem(input)) return r;

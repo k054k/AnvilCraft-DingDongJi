@@ -2,7 +2,7 @@ package com.dingdongji.mod.mixin;
 
 import com.dingdongji.mod.item.ModItems;
 import java.util.List;
-import net.minecraft.world.item.Item;
+
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -26,7 +26,7 @@ public abstract class ChainSmithingMenuMixin {
    )
    private Object redirectTemplatesRemove(List<ItemStack> list, int index) {
       ItemStack stack = list.get(index);
-      if (stack.is((Item)ModItems.CREATE_TEMPLATE.get())) {
+      if (stack.is(ModItems.CREATE_TEMPLATE.get())) {
          return stack;
       }
       return list.remove(index);
@@ -46,7 +46,7 @@ public abstract class ChainSmithingMenuMixin {
    )
    private static Object redirectMatchingRemove(List<ItemStack> list, int index) {
       ItemStack stack = list.get(index);
-      if (stack.is((Item)ModItems.CREATE_TEMPLATE.get())) {
+      if (stack.is(ModItems.CREATE_TEMPLATE.get())) {
          return stack;
       }
       return list.remove(index);

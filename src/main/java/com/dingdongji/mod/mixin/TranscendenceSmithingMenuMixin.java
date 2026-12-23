@@ -70,19 +70,19 @@ public abstract class TranscendenceSmithingMenuMixin {
          List<ItemStack> expansion = new ArrayList<>();
          expansion.add(base.copy());
          ItemStack beta = base.copy();
-         beta.set((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.BETA);
+         beta.set(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.BETA);
          expansion.add(beta);
          ItemStack gamma = base.copy();
-         gamma.set((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.GAMMA);
+         gamma.set(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.GAMMA);
          expansion.add(gamma);
          ItemStack delta = base.copy();
-         delta.set((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DELTA);
+         delta.set(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DELTA);
          expansion.add(delta);
          ItemStack eps = base.copy();
-         eps.set((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.EPSILON);
+         eps.set(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.EPSILON);
          expansion.add(eps);
          ItemStack zeta = base.copy();
-         zeta.set((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.ZETA);
+         zeta.set(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.ZETA);
          expansion.add(zeta);
 
          // 服务端目录保持自然序：把基项原位替换为 6 个变体，绝不置顶。
@@ -129,7 +129,7 @@ public abstract class TranscendenceSmithingMenuMixin {
             return;
          }
 
-         CreateTemplateMode mode = (CreateTemplateMode)sel.getOrDefault((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT);
+         CreateTemplateMode mode = sel.getOrDefault(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT);
          String modeCls = mode.mode();
 
          String modeName = switch (modeCls) {
@@ -157,7 +157,7 @@ public abstract class TranscendenceSmithingMenuMixin {
          f.setAccessible(true);
          ItemStack sel = (ItemStack)f.get(this);
          if (ModItems.isCreateTemplate(sel)) {
-            CreateTemplateMode m = (CreateTemplateMode)sel.getOrDefault((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT);
+            CreateTemplateMode m = sel.getOrDefault(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT);
             String var5 = m.mode();
 
             cir.setReturnValue(switch (var5) {
@@ -187,7 +187,7 @@ public abstract class TranscendenceSmithingMenuMixin {
             return;
          }
 
-         CreateTemplateMode mode = (CreateTemplateMode)sel.getOrDefault((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT);
+         CreateTemplateMode mode = sel.getOrDefault(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT);
          boolean isPermutation = "epsilon".equals(mode.mode());
          boolean isDeformation = "zeta".equals(mode.mode());
          if (!isPermutation && !isDeformation) {
@@ -231,11 +231,11 @@ public abstract class TranscendenceSmithingMenuMixin {
          f.setAccessible(true);
          ItemStack sel = (ItemStack)f.get(this);
          if (ModItems.isCreateTemplate(stack) && ModItems.isCreateTemplate(sel)) {
-            CreateTemplateMode m1 = (CreateTemplateMode)stack.getOrDefault(
-               (DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
+            CreateTemplateMode m1 = stack.getOrDefault(
+                ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
             );
-            CreateTemplateMode m2 = (CreateTemplateMode)sel.getOrDefault(
-               (DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
+            CreateTemplateMode m2 = sel.getOrDefault(
+                ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
             );
             cir.setReturnValue(m1.mode().equals(m2.mode()));
          }

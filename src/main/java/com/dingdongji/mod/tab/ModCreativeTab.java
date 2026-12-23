@@ -26,7 +26,7 @@ public class ModCreativeTab {
       "dingdongji_tab",
       () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.dingdongji"))
-            .icon(() -> new ItemStack((ItemLike)ModBlocks.JI_ANVIL.get()))
+            .icon(() -> new ItemStack(ModBlocks.JI_ANVIL.get()))
             .displayItems(ModCreativeTab::buildDisplayItems)
             .build()
    );
@@ -124,46 +124,46 @@ public class ModCreativeTab {
    }
 
    private static void acceptFlat(CreativeModeTab.Output output) {
-      output.accept((ItemLike)ModBlocks.JI_ANVIL.get());
-      output.accept((ItemLike)ModBlocks.ANCHORED_BEACON.get());
-      output.accept((ItemLike)ModItems.JI_INGOT.get());
-      output.accept((ItemLike)ModItems.KEJI_BLOCK.get());
-      output.accept((ItemLike)ModItems.HEAVY_GOLD_BLOCK.get());
-      output.accept((ItemLike)ModItems.CURSED_HEAVY_GOLD_BLOCK.get());
-      output.accept((ItemLike)ModItems.ENCHANTED_HEAVY_GOLD_BLOCK.get());
-      output.accept((ItemLike)ModItems.SUPERCOOLED_FROST_METAL_BLOCK.get());
-      output.accept((ItemLike)ModItems.JI_UPGRADE.get());
-      output.accept((ItemLike)ModItems.JI_SWORD.get());
-      output.accept((ItemLike)ModItems.JI_PICKAXE.get());
-      output.accept((ItemLike)ModItems.JI_HELMET.get());
-      output.accept((ItemLike)ModItems.JI_CHESTPLATE.get());
-      output.accept((ItemLike)ModItems.JI_LEGGINGS.get());
-      output.accept((ItemLike)ModItems.JI_BOOTS.get());
-      output.accept((ItemLike)ModItems.SMALL_POUCH.get());
-      output.accept((ItemLike)ModItems.BIG_POUCH.get());
-      output.accept((ItemLike)ModItems.SQUAT_GENERATOR_LEGGINGS.get());
-      output.accept((ItemLike)ModItems.SPECTRAL_HELMET.get());
-      output.accept((ItemLike)ModItems.SPECTRAL_CHESTPLATE.get());
-      output.accept((ItemLike)ModItems.SPECTRAL_LEGGINGS.get());
-      output.accept((ItemLike)ModItems.SPECTRAL_BOOTS.get());
-      output.accept((ItemLike)ModItems.ROYAL_STEEL_HELMET.get());
-      output.accept((ItemLike)ModItems.ROYAL_STEEL_CHESTPLATE.get());
-      output.accept((ItemLike)ModItems.ROYAL_STEEL_LEGGINGS.get());
-      output.accept((ItemLike)ModItems.ROYAL_STEEL_BOOTS.get());
-      output.accept((ItemLike)ModItems.FROST_METAL_HELMET.get());
-      output.accept((ItemLike)ModItems.FROST_METAL_CHESTPLATE.get());
-      output.accept((ItemLike)ModItems.FROST_METAL_LEGGINGS.get());
-      output.accept((ItemLike)ModItems.FROST_METAL_BOOTS.get());
-      output.accept((ItemLike)ModItems.EMBER_METAL_HELMET.get());
-      output.accept((ItemLike)ModItems.EMBER_METAL_CHESTPLATE.get());
-      output.accept((ItemLike)ModItems.EMBER_METAL_LEGGINGS.get());
-      output.accept((ItemLike)ModItems.EMBER_METAL_BOOTS.get());
-      output.accept((ItemLike)ModItems.TRANSCENDIUM_HELMET.get());
-      output.accept((ItemLike)ModItems.TRANSCENDIUM_CHESTPLATE.get());
-      output.accept((ItemLike)ModItems.TRANSCENDIUM_LEGGINGS.get());
-      output.accept((ItemLike)ModItems.TRANSCENDIUM_BOOTS.get());
-      output.accept((ItemLike)ModItems.BLACK_HOLE_SWORD.get());
-      output.accept((ItemLike)ModItems.WHITE_HOLE_SWORD.get());
-      output.accept((ItemLike)ModItems.CREATE_TEMPLATE.get());
+      output.accept(ModBlocks.JI_ANVIL.get());
+      output.accept(ModBlocks.ANCHORED_BEACON.get());
+      output.accept(ModItems.JI_INGOT.get());
+      output.accept(ModItems.KEJI_BLOCK.get());
+      output.accept(ModItems.HEAVY_GOLD_BLOCK.get());
+      output.accept(ModItems.CURSED_HEAVY_GOLD_BLOCK.get());
+      output.accept(ModItems.ENCHANTED_HEAVY_GOLD_BLOCK.get());
+      output.accept(ModItems.SUPERCOOLED_FROST_METAL_BLOCK.get());
+      output.accept(ModItems.JI_UPGRADE.get());
+      output.accept(ModItems.JI_SWORD.get());
+      output.accept(ModItems.JI_PICKAXE.get());
+      output.accept(ModItems.JI_HELMET.get());
+      output.accept(ModItems.JI_CHESTPLATE.get());
+      output.accept(ModItems.JI_LEGGINGS.get());
+      output.accept(ModItems.JI_BOOTS.get());
+      output.accept(ModItems.SMALL_POUCH.get());
+      output.accept(ModItems.BIG_POUCH.get());
+      output.accept(ModItems.SQUAT_GENERATOR_LEGGINGS.get());
+      output.accept(ModItems.SPECTRAL_HELMET.get());
+      output.accept(ModItems.SPECTRAL_CHESTPLATE.get());
+      output.accept(ModItems.SPECTRAL_LEGGINGS.get());
+      output.accept(ModItems.SPECTRAL_BOOTS.get());
+      output.accept(ModItems.ROYAL_STEEL_HELMET.get());
+      output.accept(ModItems.ROYAL_STEEL_CHESTPLATE.get());
+      output.accept(ModItems.ROYAL_STEEL_LEGGINGS.get());
+      output.accept(ModItems.ROYAL_STEEL_BOOTS.get());
+      output.accept(ModItems.FROST_METAL_HELMET.get());
+      output.accept(ModItems.FROST_METAL_CHESTPLATE.get());
+      output.accept(ModItems.FROST_METAL_LEGGINGS.get());
+      output.accept(ModItems.FROST_METAL_BOOTS.get());
+      output.accept(ModItems.EMBER_METAL_HELMET.get());
+      output.accept(ModItems.EMBER_METAL_CHESTPLATE.get());
+      output.accept(ModItems.EMBER_METAL_LEGGINGS.get());
+      output.accept(ModItems.EMBER_METAL_BOOTS.get());
+      output.accept(ModItems.TRANSCENDIUM_HELMET.get());
+      output.accept(ModItems.TRANSCENDIUM_CHESTPLATE.get());
+      output.accept(ModItems.TRANSCENDIUM_LEGGINGS.get());
+      output.accept(ModItems.TRANSCENDIUM_BOOTS.get());
+      output.accept(ModItems.BLACK_HOLE_SWORD.get());
+      output.accept(ModItems.WHITE_HOLE_SWORD.get());
+      output.accept(ModItems.CREATE_TEMPLATE.get());
    }
 }

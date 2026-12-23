@@ -100,7 +100,7 @@ public final class CreateTemplatePinOrder {
       }
 
       lastPin = pin;
-      if (openMenu == null || !isMenu(openMenu)) {
+      if (!isMenu(openMenu)) {
          return;
       }
 

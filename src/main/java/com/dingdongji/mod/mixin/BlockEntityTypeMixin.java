@@ -21,7 +21,7 @@ public abstract class BlockEntityTypeMixin {
    @Inject(method = "isValid", at = @At("HEAD"), cancellable = true)
    private void dingdongji$allowAnchoredBeacon(BlockState state, CallbackInfoReturnable<Boolean> cir) {
       if ((Object)this == BlockEntityType.BEACON) {
-         Block block = (Block)BuiltInRegistries.BLOCK.get(ANCHORED_BEACON_ID);
+         Block block = BuiltInRegistries.BLOCK.get(ANCHORED_BEACON_ID);
          if (state.is(block)) {
             cir.setReturnValue(true);
          }

@@ -48,7 +48,7 @@ public abstract class CreativeSlotWrapperMixin {
          }
 
          Object target = ddj$targetField.get(this);
-         if (target != null && ddj$pocketSlotClass.isInstance(target)) {
+         if (ddj$pocketSlotClass.isInstance(target)) {
             if (ddj$slotYField == null) {
                ddj$slotYField = Slot.class.getDeclaredField("y");
                ddj$slotYField.setAccessible(true);

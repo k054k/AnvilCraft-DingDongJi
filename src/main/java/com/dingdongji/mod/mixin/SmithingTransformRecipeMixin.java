@@ -60,7 +60,7 @@ public abstract class SmithingTransformRecipeMixin {
             if (targetId == null) {
                return true;
             } else {
-               Item targetItem = (Item)BuiltInRegistries.ITEM.get(ResourceLocation.parse(targetId));
+               Item targetItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(targetId));
                if (targetItem == Items.AIR) {
                   return false;
                } else {

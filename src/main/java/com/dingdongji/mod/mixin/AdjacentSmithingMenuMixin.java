@@ -7,7 +7,7 @@ import com.dingdongji.mod.util.CreateTemplatePinOrder;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.component.DataComponentType;
+
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -59,7 +59,7 @@ public abstract class AdjacentSmithingMenuMixin {
 
          for (CreateTemplateMode m : modes) {
             ItemStack st = base.copy();
-            st.set((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), m);
+            st.set(ModComponents.CREATE_TEMPLATE_MODE.get(), m);
             expansion.add(st);
          }
 
@@ -119,11 +119,11 @@ public abstract class AdjacentSmithingMenuMixin {
          f.setAccessible(true);
          ItemStack borrowed = (ItemStack)f.get(this);
          if (ModItems.isCreateTemplate(stack) && ModItems.isCreateTemplate(borrowed)) {
-            CreateTemplateMode m1 = (CreateTemplateMode)stack.getOrDefault(
-               (DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
+            CreateTemplateMode m1 = stack.getOrDefault(
+                ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
             );
-            CreateTemplateMode m2 = (CreateTemplateMode)borrowed.getOrDefault(
-               (DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
+            CreateTemplateMode m2 = borrowed.getOrDefault(
+                ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT
             );
             cir.setReturnValue(m1.mode().equals(m2.mode()));
          }

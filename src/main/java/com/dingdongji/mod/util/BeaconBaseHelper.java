@@ -68,7 +68,7 @@ public class BeaconBaseHelper {
     */
    public static int countCursedOrHeavyLayers(Level level, BlockPos beaconPos) {
       Block gold = cursedGoldBlock();
-      Block heavy = (Block) ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
+      Block heavy = ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
       int layers = 0;
       for (int i = 1; i <= 4; i++) {
          BlockPos layerCenter = beaconPos.below(i);
@@ -93,7 +93,7 @@ public class BeaconBaseHelper {
 
    /** 本体重质附魔金块。 */
    public static Block enchantedHeavyGoldBlock() {
-      return (Block) ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
+      return ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
    }
 
    /**
@@ -202,7 +202,7 @@ public class BeaconBaseHelper {
    public static int infusionSeconds(Level level, BlockPos beaconPos) {
       Block heavy = enchantedHeavyGoldBlock();
       Block gold = enchantedGoldBlock();
-      Block firstLayerBlock = null;
+      Block firstLayerBlock;
       if (isLayerFull(level, beaconPos.below(), 1, heavy)) {
          firstLayerBlock = heavy;
       } else if (isLayerFull(level, beaconPos.below(), 1, gold)) {
@@ -244,7 +244,7 @@ public class BeaconBaseHelper {
     */
    public static void convertToAnchored(ServerLevel level, BlockPos pos) {
       dev.dubhe.anvilcraft.util.TriggerUtil.convertBeacon(level, pos);
-      level.setBlockAndUpdate(pos, ((Block) ModBlocks.ANCHORED_BEACON.get()).defaultBlockState());
+      level.setBlockAndUpdate(pos, ModBlocks.ANCHORED_BEACON.get().defaultBlockState());
       if (level.getServer().getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).get()) {
          level.setWeatherParameters(ServerLevel.RAIN_DURATION.sample(level.getRandom()), 0, false, false);
       }

@@ -18,7 +18,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -34,7 +33,7 @@ public class NeutronBarrier {
 
    public static void toggleNeutronBarrier(ServerPlayer player) {
       ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
-      if (chestplate.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
+      if (chestplate.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
          UUID uuid = player.getUUID();
          int state = NEUTRON_BARRIER_ENABLED.getOrDefault(uuid, 0);
          state = (state + 1) % 4;
@@ -65,7 +64,7 @@ public class NeutronBarrier {
          return;
       }
       ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
-      if (chestplate.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
+      if (chestplate.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
          Level level = player.level();
          Vec3 center = player.position();
          double shieldRadius = 3.0;

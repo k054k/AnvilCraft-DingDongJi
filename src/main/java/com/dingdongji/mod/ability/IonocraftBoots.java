@@ -10,14 +10,12 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -37,7 +35,7 @@ public class IonocraftBoots {
 
    public static void handleTranscendiumBootsFlight(Player player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      boolean wearingBoots = boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get());
+      boolean wearingBoots = boots.is(ModItems.TRANSCENDIUM_BOOTS.get());
       UUID uuid = player.getUUID();
       boolean isCreative = player.isCreative();
       boolean isSpectator = player.isSpectator();
@@ -123,12 +121,12 @@ public class IonocraftBoots {
          if (prev == null || prev != mode) {
             IONOCRAFT_SYNC_LAST_TICK.put(uuid, tick);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(
-               serverPlayer, new IonocraftBootsFlyingPacket(serverPlayer.getId(), mode), new CustomPacketPayload[0]
+               serverPlayer, new IonocraftBootsFlyingPacket(serverPlayer.getId(), mode)
             );
          } else if (mode != 0 && (lastTick == null || tick - lastTick >= 20)) {
             IONOCRAFT_SYNC_LAST_TICK.put(uuid, tick);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(
-               serverPlayer, new IonocraftBootsFlyingPacket(serverPlayer.getId(), mode), new CustomPacketPayload[0]
+               serverPlayer, new IonocraftBootsFlyingPacket(serverPlayer.getId(), mode)
             );
          }
       }
@@ -136,7 +134,7 @@ public class IonocraftBoots {
 
    public static void toggleIonocraftFlight(ServerPlayer player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      if (boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      if (boots.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          UUID uuid = player.getUUID();
          int oldMode = IONOCRAFT_FLIGHT_MODE.getOrDefault(uuid, 1);
          int mode = oldMode == 2 ? 1 : 2;

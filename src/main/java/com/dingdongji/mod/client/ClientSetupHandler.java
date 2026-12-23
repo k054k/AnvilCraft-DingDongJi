@@ -8,9 +8,7 @@ import com.dingdongji.mod.item.ModItems;
 import com.dingdongji.mod.item.component.CreateTemplateMode;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
@@ -18,7 +16,7 @@ public class ClientSetupHandler {
    public static void onClientSetup(FMLClientSetupEvent event) {
       event.enqueueWork(
          () -> ItemProperties.register(
-               (Item)ModItems.CREATE_TEMPLATE.get(), ResourceLocation.fromNamespaceAndPath("dingdongji", "mode"), (stack, level, entity, seed) -> {
+             ModItems.CREATE_TEMPLATE.get(), ResourceLocation.fromNamespaceAndPath("dingdongji", "mode"), (stack, level, entity, seed) -> {
                   CreateTemplateMode mode = (CreateTemplateMode)stack.get((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get());
                   if (mode == null) {
                      mode = CreateTemplateMode.DEFAULT;
@@ -41,9 +39,9 @@ public class ClientSetupHandler {
    }
 
    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-      event.registerSpriteSet((ParticleType)ModParticles.IONOCRAFT_BOOTS_EXHAUST.get(), IonocraftBootsExhaustParticle.Provider::new);
-      event.registerSpriteSet((ParticleType)ModParticles.NEUTRON_BARRIER_REPEL.get(), NeutronBarrierParticle.Provider::new);
-      event.registerSpriteSet((ParticleType)ModParticles.NEUTRON_BARRIER_REPEL_BIG.get(), NeutronBarrierParticle.Provider::new);
-      event.registerSpriteSet((ParticleType)ModParticles.NEUTRON_BARRIER_ABSORB.get(), NeutronBarrierParticle.Provider::new);
+      event.registerSpriteSet(ModParticles.IONOCRAFT_BOOTS_EXHAUST.get(), IonocraftBootsExhaustParticle.Provider::new);
+      event.registerSpriteSet(ModParticles.NEUTRON_BARRIER_REPEL.get(), NeutronBarrierParticle.Provider::new);
+      event.registerSpriteSet(ModParticles.NEUTRON_BARRIER_REPEL_BIG.get(), NeutronBarrierParticle.Provider::new);
+      event.registerSpriteSet(ModParticles.NEUTRON_BARRIER_ABSORB.get(), NeutronBarrierParticle.Provider::new);
    }
 }

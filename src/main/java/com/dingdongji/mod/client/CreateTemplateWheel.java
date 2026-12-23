@@ -10,12 +10,11 @@ import dev.anvilcraft.lib.v2.wheel.api.WheelSelectionEffect;
 import dev.anvilcraft.lib.v2.wheel.client.input.WheelScreenController;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.component.DataComponentType;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -64,8 +63,8 @@ public final class CreateTemplateWheel {
    }
 
    private static void addEntry(WheelMenuBuilder builder, InteractionHand hand, CreateTemplateMode mode) {
-      ItemStack icon = new ItemStack((Item) ModItems.CREATE_TEMPLATE.get());
-      icon.set((DataComponentType) ModComponents.CREATE_TEMPLATE_MODE.get(), mode);
+      ItemStack icon = new ItemStack(ModItems.CREATE_TEMPLATE.get());
+      icon.set(ModComponents.CREATE_TEMPLATE_MODE.get(), mode);
       Component label = Component.literal(displayLabel(mode));
       // WheelWidget 已将 pose 平移到扇区中心，按本体 renderWheelItem 的做法在 (-8,-8) 绘制 16x16 图标
       builder.action(mode.mode(), label, (graphics, pose, x, y) -> graphics.renderItem(icon, -8, -8),

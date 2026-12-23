@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,7 +28,7 @@ public abstract class FireOverlayMixin {
    private static void ddj$suppressWaterOverlay(Minecraft minecraft, PoseStack poseStack, CallbackInfo ci) {
       Player player = Minecraft.getInstance().player;
       if (player != null
-            && player.getItemBySlot(EquipmentSlot.HEAD).is((Item) ModItems.TRANSCENDIUM_HELMET.get())) {
+            && player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.TRANSCENDIUM_HELMET.get())) {
          ci.cancel();
       }
    }
@@ -38,7 +37,7 @@ public abstract class FireOverlayMixin {
    private static void ddj$suppressInWallOverlay(TextureAtlasSprite sprite, PoseStack poseStack, CallbackInfo ci) {
       Player player = Minecraft.getInstance().player;
       if (player != null
-            && player.getItemBySlot(EquipmentSlot.HEAD).is((Item) ModItems.TRANSCENDIUM_HELMET.get())) {
+            && player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.TRANSCENDIUM_HELMET.get())) {
          ci.cancel();
       }
    }

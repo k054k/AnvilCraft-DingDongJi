@@ -23,25 +23,25 @@ public class ModifyDefaultComponentsHandler {
    public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
       initComponents();
       if (initialized && (cachedReforging != null || cachedEternal != null || cachedProvidence != null)) {
-         setProvidence(event, (Item)ModItems.JI_SWORD.get());
-         setProvidence(event, (Item)ModItems.JI_PICKAXE.get());
-         setProvidence(event, (Item)ModItems.JI_HELMET.get());
-         setProvidence(event, (Item)ModItems.JI_CHESTPLATE.get());
-         setProvidence(event, (Item)ModItems.JI_LEGGINGS.get());
-         setProvidence(event, (Item)ModItems.JI_BOOTS.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_HELMET.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_CHESTPLATE.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_LEGGINGS.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_BOOTS.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_HELMET.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_CHESTPLATE.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_LEGGINGS.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_BOOTS.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_HELMET.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_CHESTPLATE.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_LEGGINGS.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_BOOTS.get());
-         setEternal(event, (Item)ModItems.CREATE_TEMPLATE.get());
+         setProvidence(event, ModItems.JI_SWORD.get());
+         setProvidence(event, ModItems.JI_PICKAXE.get());
+         setProvidence(event, ModItems.JI_HELMET.get());
+         setProvidence(event, ModItems.JI_CHESTPLATE.get());
+         setProvidence(event, ModItems.JI_LEGGINGS.get());
+         setProvidence(event, ModItems.JI_BOOTS.get());
+         setReforging(event, ModItems.EMBER_METAL_HELMET.get());
+         setReforging(event, ModItems.EMBER_METAL_CHESTPLATE.get());
+         setReforging(event, ModItems.EMBER_METAL_LEGGINGS.get());
+         setReforging(event, ModItems.EMBER_METAL_BOOTS.get());
+         setEternal(event, ModItems.TRANSCENDIUM_HELMET.get());
+         setEternal(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
+         setEternal(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
+         setEternal(event, ModItems.TRANSCENDIUM_BOOTS.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_HELMET.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_BOOTS.get());
+         setEternal(event, ModItems.CREATE_TEMPLATE.get());
       }
    }
 

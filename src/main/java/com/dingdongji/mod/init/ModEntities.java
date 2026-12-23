@@ -8,13 +8,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModEntities {
    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
-      DeferredRegister.create(Registries.ENTITY_TYPE, KryptonMod.MODID);
+      DeferredRegister.create(Registries.ENTITY_TYPE, KryptonMod.MOD_ID);
 
    public static final Supplier<EntityType<PhantomDecoyEntity>> PHANTOM_DECOY =
       ENTITY_TYPES.register(
@@ -31,7 +30,7 @@ public class ModEntities {
    private ModEntities() {
    }
 
-   @EventBusSubscriber(modid = KryptonMod.MODID, bus = Bus.MOD)
+   @EventBusSubscriber(modid = KryptonMod.MOD_ID)
    public static class Attributes {
       @SubscribeEvent
       public static void onCreateAttributes(EntityAttributeCreationEvent event) {

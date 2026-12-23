@@ -31,7 +31,7 @@ public class SupercooledTranscendiumBehavior implements IAnvilBehavior {
 
    @Override
    public boolean handle(Level level, BlockPos hitPos, BlockState hitState, float fallDistance, AnvilEvent.OnLand event) {
-      if (!hitState.is((Block) ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get())) {
+      if (!hitState.is(ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get())) {
          return false;
       }
       var entities = level.getEntitiesOfClass(ItemEntity.class, new AABB(hitPos.above()));
@@ -87,6 +87,6 @@ public class SupercooledTranscendiumBehavior implements IAnvilBehavior {
 
    /** 在 commonSetup 中调用（注册表冻结后）。 */
    public static void register() {
-      IAnvilBehavior.registerBehavior((Block) ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get(), new SupercooledTranscendiumBehavior());
+      IAnvilBehavior.registerBehavior(ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get(), new SupercooledTranscendiumBehavior());
    }
 }

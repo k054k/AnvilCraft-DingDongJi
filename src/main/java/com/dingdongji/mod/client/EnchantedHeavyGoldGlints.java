@@ -35,7 +35,6 @@ import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
 import net.minecraft.client.renderer.RenderType.CompositeState;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import java.util.List;
 
 /**
  * 附魔重质金块的世界附魔光效（完全独立于本体 EnchantedGoldBlockGlints）。
@@ -136,7 +135,7 @@ public final class EnchantedHeavyGoldGlints {
    @SubscribeEvent
    public static void onBlockPlaced(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
       if (event.getLevel() instanceof ClientLevel clientLevel
-         && event.getPlacedBlock().is((Block)ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get())) {
+         && event.getPlacedBlock().is(ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get())) {
          ensureLevel(clientLevel);
          POSITIONS.add(event.getPos().asLong());
       }
@@ -186,7 +185,7 @@ public final class EnchantedHeavyGoldGlints {
 
    /** section 调色盘预判：只有可能包含重金块的段才逐方块遍历。 */
    private static void scanChunk(ClientLevel level, LevelChunk chunk) {
-      Block block = (Block) ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
+      Block block = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
       int minY = level.getMinBuildHeight() >> 4;
       LevelChunkSection[] sections = chunk.getSections();
       for (int i = 0; i < sections.length; i++) {
@@ -219,7 +218,7 @@ public final class EnchantedHeavyGoldGlints {
       if (level == null) {
          return;
       }
-      Block block = (Block) ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
+      Block block = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
       BlockRenderDispatcher dispatcher = mc.getBlockRenderer();
       Vec3 camPos = event.getCamera().getPosition();
       PoseStack pose = event.getPoseStack();

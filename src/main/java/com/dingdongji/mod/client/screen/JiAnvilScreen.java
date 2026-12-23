@@ -60,14 +60,14 @@ public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
    }
 
    private void onNameChanged(String name) {
-      Slot slot = ((JiAnvilMenu)this.menu).getSlot(0);
+      Slot slot = this.menu.getSlot(0);
       if (slot.hasItem()) {
          String string = name;
          if (!slot.getItem().has(DataComponents.CUSTOM_NAME) && name.equals(slot.getItem().getHoverName().getString())) {
             string = "";
          }
 
-         if (((JiAnvilMenu)this.menu).setItemName(string) && this.minecraft != null && this.minecraft.player != null) {
+         if (this.menu.setItemName(string) && this.minecraft != null && this.minecraft.player != null) {
             this.minecraft.player.connection.send(new ServerboundRenameItemPacket(string));
          }
       }
@@ -79,7 +79,7 @@ public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
 
    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
       super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
-      ResourceLocation bg = ((JiAnvilMenu)this.menu).getSlot(0).getItem().isEmpty() ? TEXT_FIELD_DISABLED : TEXT_FIELD;
+      ResourceLocation bg = this.menu.getSlot(0).getItem().isEmpty() ? TEXT_FIELD_DISABLED : TEXT_FIELD;
       guiGraphics.blitSprite(bg, this.leftPos + 59, this.topPos + 20, 110, 16);
    }
 
@@ -89,13 +89,13 @@ public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
 
    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
       super.renderLabels(guiGraphics, mouseX, mouseY);
-      int cost = ((JiAnvilMenu)this.menu).getCost();
+      int cost = this.menu.getCost();
       if (cost > 0) {
          int color = 8453920;
          Component component;
-         if (((JiAnvilMenu)this.menu).getSlot(2).hasItem()) {
-            component = Component.translatable("container.repair.cost", new Object[]{cost});
-            if (!((JiAnvilMenu)this.menu).getSlot(2).mayPickup(this.player)) {
+         if (this.menu.getSlot(2).hasItem()) {
+            component = Component.translatable("container.repair.cost", cost);
+            if (!this.menu.getSlot(2).mayPickup(this.player)) {
                color = 16736352;
             }
          } else {

@@ -31,13 +31,13 @@ public final class ArmorFunctionWheel {
 
    /** 该物品是否有可经轮盘切换的手持功能。 */
    public static boolean supports(ItemStack stack) {
-      return stack.is((Item)ModItems.ROYAL_STEEL_BOOTS.get())
-         || stack.is((Item)ModItems.EMBER_METAL_BOOTS.get())
-         || stack.is((Item)ModItems.FROST_METAL_BOOTS.get())
-         || stack.is((Item)ModItems.SPECTRAL_BOOTS.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get());
+      return stack.is(ModItems.ROYAL_STEEL_BOOTS.get())
+         || stack.is(ModItems.EMBER_METAL_BOOTS.get())
+         || stack.is(ModItems.FROST_METAL_BOOTS.get())
+         || stack.is(ModItems.SPECTRAL_BOOTS.get())
+         || stack.is(ModItems.TRANSCENDIUM_BOOTS.get())
+         || stack.is(ModItems.TRANSCENDIUM_HELMET.get())
+         || stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get());
    }
 
    public static void press(InteractionHand hand) {
@@ -64,19 +64,19 @@ public final class ArmorFunctionWheel {
 
    private static WheelMenuModel buildModel(InteractionHand hand, ItemStack stack) {
       List<Entry> entries = new ArrayList<>();
-      if (stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())) {
+      if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())) {
          entries.add(Entry.ofEffect("高亮开", 0, "glowing"));
          entries.add(Entry.ofEffect("高亮关", 1, "invisibility"));
          entries.add(Entry.ofEffect("夜视开", 2, "night_vision"));
          entries.add(Entry.ofEffect("夜视关", 3, "blindness"));
          entries.add(new Entry("全开", 4, markIcon("anvilcraft:check_mark", stack)));
          entries.add(new Entry("全关", 5, markIcon("anvilcraft:cross_mark", stack)));
-      } else if (stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
+      } else if (stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
          entries.add(new Entry("关闭屏蔽", 0, markIcon("anvilcraft:cross_mark", stack)));
          entries.add(new Entry("屏蔽敌对生物", 1, new ItemStack(Items.SHIELD)));
          entries.add(new Entry("屏蔽弹射物", 2, new ItemStack(Items.ARROW)));
          entries.add(new Entry("全部屏蔽", 3, markIcon("anvilcraft:check_mark", stack)));
-      } else if (stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      } else if (stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          entries.add(new Entry("开（超速飞行）", 2, stack));
          entries.add(new Entry("关（普通飞行）", 1, new ItemStack(Items.BARRIER)));
       } else {

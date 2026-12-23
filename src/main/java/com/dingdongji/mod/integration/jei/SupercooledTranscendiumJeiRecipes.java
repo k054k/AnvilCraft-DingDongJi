@@ -27,7 +27,7 @@ public final class SupercooledTranscendiumJeiRecipes {
    }
 
    public static List<RecipeHolder<ItemInjectRecipe>> getAll() {
-      Block inputBlock = (Block) ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get();
+      Block inputBlock = ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get();
       Item chargedNeutronium = acItem("charged_neutronium_ingot");
       Item neutronium = acItem("neutronium_ingot");
       Item transcendiumIngot = acItem("transcendium_ingot");

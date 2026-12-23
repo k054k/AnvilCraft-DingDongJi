@@ -28,7 +28,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
@@ -223,37 +222,37 @@ public class ModArmorSetHandler {
    public static void selectArmorFunctionFromHand(ServerPlayer player, InteractionHand hand, int state) {
       ItemStack stack = player.getItemInHand(hand);
       UUID uuid = player.getUUID();
-      if (stack.is((Item)ModItems.ROYAL_STEEL_BOOTS.get())) {
+      if (stack.is(ModItems.ROYAL_STEEL_BOOTS.get())) {
          boolean enabled = state == 1;
          ComfortableAbility.COMFORTABLE_ENABLED.put(uuid, enabled);
          player.displayClientMessage(ArmorSets.actionMessage("舒适", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
          saveToggleStates(player);
-      } else if (stack.is((Item)ModItems.EMBER_METAL_BOOTS.get())) {
+      } else if (stack.is(ModItems.EMBER_METAL_BOOTS.get())) {
          boolean enabled = state == 1;
          SurfaceWalking.LAVA_WALKER_ENABLED.put(uuid, enabled);
          player.displayClientMessage(ArmorSets.actionMessage("蹈火", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
          saveToggleStates(player);
          syncAbilityState(player);
-      } else if (stack.is((Item)ModItems.FROST_METAL_BOOTS.get())) {
+      } else if (stack.is(ModItems.FROST_METAL_BOOTS.get())) {
          boolean enabled = state == 1;
          SurfaceWalking.FROST_SLIDE_ENABLED.put(uuid, enabled);
          player.displayClientMessage(ArmorSets.actionMessage("凌霜", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
          saveToggleStates(player);
          syncAbilityState(player);
-      } else if (stack.is((Item)ModItems.SPECTRAL_BOOTS.get())) {
+      } else if (stack.is(ModItems.SPECTRAL_BOOTS.get())) {
          boolean enabled = state == 1;
          SpectralPhase.SPECTRAL_PHASE_ENABLED.put(uuid, enabled);
          player.displayClientMessage(ArmorSets.actionMessage("虚化", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
          saveToggleStates(player);
          syncAbilityState(player);
-      } else if (stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      } else if (stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          // 蹈虚只有 普通(1)/超速(2) 两态；飞行能力由 handleTranscendiumBootsFlight
          // 每 tick 按模式应用，手持设置无需触碰 abilities。
          int mode = state == 2 ? 2 : 1;
          IonocraftBoots.IONOCRAFT_FLIGHT_MODE.put(uuid, mode);
          player.displayClientMessage(ArmorSets.actionMessage("蹈虚", mode == 2 ? "开" : "关", mode == 2 ? ChatFormatting.GREEN : ChatFormatting.RED), true);
          saveToggleStates(player);
-      } else if (stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())) {
+      } else if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())) {
          int mode = Math.min(Math.max(state, 0), 5);
          HELMET_MODE.put(uuid, mode);
          GlowingVision.GLOWING_VISION_ENABLED.put(uuid, mode == 0 || mode == 4);
@@ -261,7 +260,7 @@ public class ModArmorSetHandler {
          player.displayClientMessage(ArmorSets.actionMessage("适应", names[mode], HELMET_MODE_COLORS[mode]), true);
          saveToggleStates(player);
          syncAbilityState(player);
-      } else if (stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
+      } else if (stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
          int barrierState = Math.min(Math.max(state, 0), 3);
          NeutronBarrier.NEUTRON_BARRIER_ENABLED.put(uuid, barrierState);
          switch (barrierState) {

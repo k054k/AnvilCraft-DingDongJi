@@ -38,9 +38,9 @@ public class AnvilCraftCompat {
       if (!initialized) {
          initialized = true;
          Registry<DataComponentType<?>> registry = access.registryOrThrow(Registries.DATA_COMPONENT_TYPE);
-         cachedReforging = (DataComponentType<?>)registry.get(REFORGING_ID);
-         cachedEternal = (DataComponentType<?>)registry.get(ETERNAL_ID);
-         cachedProvidence = (DataComponentType<?>)registry.get(PROVIDENCE_ID);
+         cachedReforging = registry.get(REFORGING_ID);
+         cachedEternal = registry.get(ETERNAL_ID);
+         cachedProvidence = registry.get(PROVIDENCE_ID);
          if (cachedEternal != null) {
             try {
                Class<?> eternalClass = Class.forName("dev.dubhe.anvilcraft.item.property.component.Eternal");

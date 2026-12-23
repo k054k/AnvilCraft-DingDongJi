@@ -28,9 +28,8 @@ public record CreateTemplateMode(String mode) {
    }
 
    public CreateTemplateMode next() {
-      String var1 = this.mode;
 
-      return switch (var1) {
+       return switch (this.mode) {
          case "alpha" -> BETA;
          case "beta" -> GAMMA;
          case "gamma" -> DELTA;
@@ -42,14 +41,13 @@ public record CreateTemplateMode(String mode) {
    }
 
    private static boolean hasEpsilonZeta() {
-      Item item = (Item)BuiltInRegistries.ITEM.get(ResourceLocation.parse("anvilcraft:permutation_smithing_template"));
+      Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse("anvilcraft:permutation_smithing_template"));
       return item != Items.AIR;
    }
 
    public String getDisplayName() {
-      String var1 = this.mode;
 
-      return switch (var1) {
+       return switch (this.mode) {
          case "alpha" -> "锻造模板-α";
          case "beta" -> "锻造模板-β";
          case "gamma" -> "锻造模板-γ";
@@ -61,9 +59,8 @@ public record CreateTemplateMode(String mode) {
    }
 
    public String getDescription() {
-      String var1 = this.mode;
 
-      return switch (var1) {
+       return switch (this.mode) {
          case "alpha" -> "普通模板";
          case "beta" -> "二合一锻造模板";
          case "gamma" -> "四合一锻造模板";
@@ -75,9 +72,8 @@ public record CreateTemplateMode(String mode) {
    }
 
    public String getTargetTemplateId() {
-      String var1 = this.mode;
 
-      return switch (var1) {
+       return switch (this.mode) {
          case "beta" -> "anvilcraft:two_to_one_smithing_template";
          case "gamma" -> "anvilcraft:four_to_one_smithing_template";
          case "delta" -> "anvilcraft:eight_to_one_smithing_template";

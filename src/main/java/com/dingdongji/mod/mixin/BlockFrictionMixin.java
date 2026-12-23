@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -28,7 +27,7 @@ public interface BlockFrictionMixin {
    private void ddj$bootsFriction(LevelReader level, BlockPos pos, @Nullable Entity entity, CallbackInfoReturnable<Float> cir) {
       if (entity instanceof Player player) {
          ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-         if (boots.is((Item)ModItems.FROST_METAL_BOOTS.get())) {
+         if (boots.is(ModItems.FROST_METAL_BOOTS.get())) {
             boolean slideOn = ModArmorSetHandler.isFrostSlideEnabled(player);
             if (slideOn && !player.isShiftKeyDown()) {
                BlockState bs = level.getBlockState(pos);
@@ -42,7 +41,7 @@ public interface BlockFrictionMixin {
             } else if (!slideOn || !player.isShiftKeyDown()) {
                cir.setReturnValue(0.6F);
             }
-         } else if (boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+         } else if (boots.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
             cir.setReturnValue(0.6F);
          }
       }

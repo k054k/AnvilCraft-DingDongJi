@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod("dingdongji")
 public class KryptonMod {
-   public static final String MODID = "dingdongji";
+   public static final String MOD_ID = "dingdongji";
 
    public static ResourceLocation modLoc(String path) {
       return ResourceLocation.fromNamespaceAndPath("dingdongji", path);
@@ -71,9 +71,9 @@ public class KryptonMod {
 
    private void commonSetup(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) {
       event.enqueueWork(() -> dev.dubhe.anvilcraft.inventory.RoyalGrindstoneMenu.REPAIR_COST_RECIPES.put(
-         (net.minecraft.world.item.Item)ModItems.HEAVY_GOLD_BLOCK.get(),
+          ModItems.HEAVY_GOLD_BLOCK.get(),
          new dev.dubhe.anvilcraft.inventory.RoyalGrindstoneMenu.RepairCostRecipeEntry(
-            81, (net.minecraft.world.item.Item)ModItems.CURSED_HEAVY_GOLD_BLOCK.get()
+            81, ModItems.CURSED_HEAVY_GOLD_BLOCK.get()
          )
       ));
       event.enqueueWork(com.dingdongji.mod.anvil.EnchantedBeaconConversionBehavior::register);

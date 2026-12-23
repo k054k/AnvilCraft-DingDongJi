@@ -15,7 +15,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -23,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -57,11 +55,11 @@ public class ModEvents {
       DamageSource source = event.getSource();
       if (source.getEntity() instanceof Player player) {
          ItemStack weapon = player.getMainHandItem();
-         if (weapon.has((DataComponentType)ModComponents.DEVOUR.get())) {
+         if (weapon.has(ModComponents.DEVOUR.get())) {
             DevourData data = (DevourData)weapon.get((DataComponentType)ModComponents.DEVOUR.get());
             int kills = data.kills();
             if (kills >= 0) {
-               weapon.set((DataComponentType)ModComponents.DEVOUR.get(), new DevourData(kills + 1));
+               weapon.set(ModComponents.DEVOUR.get(), new DevourData(kills + 1));
             }
          }
       }
@@ -70,33 +68,33 @@ public class ModEvents {
    @SubscribeEvent
    public static void onItemAttributeModifier(ItemAttributeModifierEvent event) {
       ItemStack stack = event.getItemStack();
-      if (stack.has((DataComponentType)ModComponents.DEVOUR.get())) {
+      if (stack.has(ModComponents.DEVOUR.get())) {
          DevourData data = (DevourData)stack.get((DataComponentType)ModComponents.DEVOUR.get());
          int kills = data.kills();
          if (kills > 0) {
-            float bonus = (float)Math.sqrt((double)kills) * 2.0F;
+            float bonus = (float)Math.sqrt(kills) * 2.0F;
             event.addModifier(
-               Attributes.ATTACK_DAMAGE, new AttributeModifier(DEVOUR_DAMAGE_ID, (double)bonus, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND
+               Attributes.ATTACK_DAMAGE, new AttributeModifier(DEVOUR_DAMAGE_ID, bonus, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND
             );
          } else if (kills < 0) {
             event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(DEVOUR_DAMAGE_ID, 100000.0, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
          }
       }
 
-      if (stack.is((Item)ModItems.JI_SWORD.get())) {
+      if (stack.is(ModItems.JI_SWORD.get())) {
          event.addModifier(Attributes.SWEEPING_DAMAGE_RATIO, new AttributeModifier(JI_SWEEP_ID, 1.0, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
       }
 
-      if (stack.is((Item)ModItems.JI_PICKAXE.get())) {
+      if (stack.is(ModItems.JI_PICKAXE.get())) {
          event.addModifier(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(JI_REACH_ID, 2.0, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
          event.addModifier(Attributes.BLOCK_BREAK_SPEED, new AttributeModifier(JI_BREAK_SPEED_ID, 1.0, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
       }
 
-      if (stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_LEGGINGS.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
-         ItemEnchantments ench = (ItemEnchantments)stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+      if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())
+         || stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())
+         || stack.is(ModItems.TRANSCENDIUM_LEGGINGS.get())
+         || stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
+         ItemEnchantments ench = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
          if (!ench.isEmpty()) {
             int levels = 0;
 
@@ -105,17 +103,17 @@ public class ModEvents {
             }
 
             if (levels > 0) {
-               float bonusArmor = (float)Math.round((float)(Math.sqrt((double)levels) * 1.5 + (double)levels / 5.0));
+               float bonusArmor = (float)Math.round((float)(Math.sqrt(levels) * 1.5 + (double)levels / 5.0));
                float bonusToughness = (float)levels / 3.0F;
                EquipmentSlotGroup group;
                String slotSuffix;
-               if (stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())) {
+               if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())) {
                   group = EquipmentSlotGroup.HEAD;
                   slotSuffix = "_head";
-               } else if (stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
+               } else if (stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
                   group = EquipmentSlotGroup.CHEST;
                   slotSuffix = "_chest";
-               } else if (stack.is((Item)ModItems.TRANSCENDIUM_LEGGINGS.get())) {
+               } else if (stack.is(ModItems.TRANSCENDIUM_LEGGINGS.get())) {
                   group = EquipmentSlotGroup.LEGS;
                   slotSuffix = "_legs";
                } else {
@@ -126,7 +124,7 @@ public class ModEvents {
                if (bonusArmor > 0.0F) {
                   event.addModifier(
                      Attributes.ARMOR,
-                     new AttributeModifier(ResourceLocation.parse("dingdongji:paranoid_armor" + slotSuffix), (double)bonusArmor, Operation.ADD_VALUE),
+                     new AttributeModifier(ResourceLocation.parse("dingdongji:paranoid_armor" + slotSuffix), bonusArmor, Operation.ADD_VALUE),
                      group
                   );
                }
@@ -134,7 +132,7 @@ public class ModEvents {
                if (bonusToughness > 0.0F) {
                   event.addModifier(
                      Attributes.ARMOR_TOUGHNESS,
-                     new AttributeModifier(ResourceLocation.parse("dingdongji:paranoid_toughness" + slotSuffix), (double)bonusToughness, Operation.ADD_VALUE),
+                     new AttributeModifier(ResourceLocation.parse("dingdongji:paranoid_toughness" + slotSuffix), bonusToughness, Operation.ADD_VALUE),
                      group
                   );
                }
@@ -149,46 +147,46 @@ public class ModEvents {
       ItemStack stack = event.getItemStack();
       Player player = event.getEntity();
       ArrayList<Component> descLines = new ArrayList<>();
-      if (stack.is((Item)ModItems.SMALL_POUCH.get())) {
+      if (stack.is(ModItems.SMALL_POUCH.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.pouch", 6).setStyle(GRAY_STYLE));
          descLines.add(Component.translatable("tooltip.dingdongji.pouch.detach").setStyle(GRAY_STYLE));
-      } else if (stack.is((Item)ModItems.BIG_POUCH.get())) {
+      } else if (stack.is(ModItems.BIG_POUCH.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.pouch", 12).setStyle(GRAY_STYLE));
          descLines.add(Component.translatable("tooltip.dingdongji.pouch.detach").setStyle(GRAY_STYLE));
       }
 
       // ===== 方块/材料说明行（全灰色）=====
-      if (stack.is((Item)ModItems.HEAVY_GOLD_BLOCK.get())) {
+      if (stack.is(ModItems.HEAVY_GOLD_BLOCK.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.heavy_gold_block").setStyle(GRAY_STYLE));
-      } else if (stack.is((Item)ModItems.CURSED_HEAVY_GOLD_BLOCK.get())) {
+      } else if (stack.is(ModItems.CURSED_HEAVY_GOLD_BLOCK.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.cursed_heavy_gold_block").setStyle(GRAY_STYLE));
-      } else if (stack.is((Item)ModItems.ENCHANTED_HEAVY_GOLD_BLOCK.get())) {
+      } else if (stack.is(ModItems.ENCHANTED_HEAVY_GOLD_BLOCK.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.enchanted_heavy_gold_block").setStyle(GRAY_STYLE));
-      } else if (stack.is((Item)ModItems.ANCHORED_BEACON.get())) {
+      } else if (stack.is(ModItems.ANCHORED_BEACON.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.anchored_beacon").setStyle(GRAY_STYLE));
-      } else if (stack.is((Item)ModItems.SUPERCOOLED_FROST_METAL_BLOCK.get())) {
+      } else if (stack.is(ModItems.SUPERCOOLED_FROST_METAL_BLOCK.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.supercooled_frost_metal_block").setStyle(GRAY_STYLE));
          descLines.add(Component.translatable("tooltip.dingdongji.supercooled_frost_metal_block.degrade").setStyle(GRAY_STYLE));
-      } else if (stack.is((Item)ModItems.JI_INGOT.get())) {
+      } else if (stack.is(ModItems.JI_INGOT.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.ji_ingot").setStyle(GRAY_STYLE));
-      } else if (stack.is((Item)ModItems.KEJI_BLOCK.get())) {
+      } else if (stack.is(ModItems.KEJI_BLOCK.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.keji_block").setStyle(GRAY_STYLE));
       }
 
-      if (stack.has((DataComponentType)ModComponents.DEVOUR.get())) {
+      if (stack.has(ModComponents.DEVOUR.get())) {
          DevourData data = (DevourData)stack.get((DataComponentType)ModComponents.DEVOUR.get());
          int kills = data.kills();
          if (kills < 0) {
             descLines.add(Component.translatable("tooltip.dingdongji.devour.desc").setStyle(DEVOUR_STYLE));
             descLines.add(Component.translatable("tooltip.dingdongji.devour.detail", "∞", "100000.0").setStyle(GRAY_STYLE));
          } else {
-            float bonus = kills > 0 ? (float)Math.sqrt((double)kills) * 2.0F : 0.0F;
+            float bonus = kills > 0 ? (float)Math.sqrt(kills) * 2.0F : 0.0F;
             descLines.add(Component.translatable("tooltip.dingdongji.devour", "f(k)=2√k").setStyle(DEVOUR_STYLE));
             descLines.add(Component.translatable("tooltip.dingdongji.devour.detail", kills, String.format("%.1f", bonus)).setStyle(GRAY_STYLE));
          }
       }
 
-      if (stack.has((DataComponentType)ModComponents.ACCUMULATE.get())) {
+      if (stack.has(ModComponents.ACCUMULATE.get())) {
          AccumulateData data = (AccumulateData)stack.get((DataComponentType)ModComponents.ACCUMULATE.get());
          float bonus = (float)data.ticks() * 0.01F;
          descLines.add(Component.translatable("tooltip.dingdongji.accumulate").setStyle(ACCUMULATE_STYLE));
@@ -203,7 +201,7 @@ public class ModEvents {
       // ===== 完整套装行：单独收集，最后统一放到 descLines 末尾（跟随其他提示而非整个 tooltip 最底部） =====
       ArrayList<Component> setLines = new ArrayList<>();
       if (isAnyJiArmor(stack)) {
-         setLines.add(Component.translatable("tooltip.dingdongji.ji_set", new Object[]{ClientViews.get().fullSetToggleKey()}).setStyle(SPECTRAL_SET_STYLE));
+         setLines.add(Component.translatable("tooltip.dingdongji.ji_set", ClientViews.get().fullSetToggleKey()).setStyle(SPECTRAL_SET_STYLE));
       }
 
       if (isAnyRoyalSteelArmor(stack)) {
@@ -214,84 +212,84 @@ public class ModEvents {
          setLines.add(Component.translatable("tooltip.dingdongji.ember_set").setStyle(SPECTRAL_SET_STYLE));
       }
 
-      if (stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_LEGGINGS.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())
+         || stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())
+         || stack.is(ModItems.TRANSCENDIUM_LEGGINGS.get())
+         || stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          String phaseKey = ClientViews.get().fullSetToggleKey();
-         setLines.add(Component.translatable("tooltip.dingdongji.transcendium_set", new Object[]{phaseKey}).setStyle(SPECTRAL_SET_STYLE));
+         setLines.add(Component.translatable("tooltip.dingdongji.transcendium_set", phaseKey).setStyle(SPECTRAL_SET_STYLE));
       }
 
       if (isAnyFrostArmor(stack)) {
          setLines.add(Component.translatable("tooltip.dingdongji.frost_set").setStyle(SPECTRAL_SET_STYLE));
       }
 
-      if (stack.is((Item)ModItems.SPECTRAL_HELMET.get())
-         || stack.is((Item)ModItems.SPECTRAL_CHESTPLATE.get())
-         || stack.is((Item)ModItems.SPECTRAL_LEGGINGS.get())
-         || stack.is((Item)ModItems.SPECTRAL_BOOTS.get())) {
+      if (stack.is(ModItems.SPECTRAL_HELMET.get())
+         || stack.is(ModItems.SPECTRAL_CHESTPLATE.get())
+         || stack.is(ModItems.SPECTRAL_LEGGINGS.get())
+         || stack.is(ModItems.SPECTRAL_BOOTS.get())) {
          String phantomKey = ClientViews.get().fullSetToggleKey();
-         setLines.add(Component.translatable("tooltip.dingdongji.spectral_set", new Object[]{phantomKey}).setStyle(SPECTRAL_SET_STYLE));
+         setLines.add(Component.translatable("tooltip.dingdongji.spectral_set", phantomKey).setStyle(SPECTRAL_SET_STYLE));
       }
 
       // ===== 部件能力行 =====
-      if (stack.has((DataComponentType)ModComponents.COMFORTABLE.get())) {
+      if (stack.has(ModComponents.COMFORTABLE.get())) {
          String key = ClientViews.get().abilityKey();
-         descLines.add(Component.translatable("tooltip.dingdongji.comfortable", new Object[]{key, ClientViews.get().switchToolModeKey()}).setStyle(ROYAL_STEEL_STYLE));
+         descLines.add(Component.translatable("tooltip.dingdongji.comfortable", key, ClientViews.get().switchToolModeKey()).setStyle(ROYAL_STEEL_STYLE));
       }
 
-      if (stack.has((DataComponentType)ModComponents.HEAT_INSULATION.get())) {
+      if (stack.has(ModComponents.HEAT_INSULATION.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.heat_insulation").setStyle(EMBER_METAL_STYLE));
       }
 
-      if (stack.has((DataComponentType)ModComponents.LAVA_WALKER.get())) {
+      if (stack.has(ModComponents.LAVA_WALKER.get())) {
          String key = ClientViews.get().abilityKey();
-         descLines.add(Component.translatable("tooltip.dingdongji.lava_walker", new Object[]{key, ClientViews.get().switchToolModeKey()}).setStyle(EMBER_METAL_STYLE));
+         descLines.add(Component.translatable("tooltip.dingdongji.lava_walker", key, ClientViews.get().switchToolModeKey()).setStyle(EMBER_METAL_STYLE));
       }
 
-      if (stack.has((DataComponentType)ModComponents.GLOWING_VISION.get())) {
+      if (stack.has(ModComponents.GLOWING_VISION.get())) {
          String glowingKey = ClientViews.get().glowingVisionKey();
-         descLines.add(Component.translatable("tooltip.dingdongji.glowing_vision", new Object[]{glowingKey, ClientViews.get().switchToolModeKey()}).setStyle(TRANSCENDIUM_STYLE));
+         descLines.add(Component.translatable("tooltip.dingdongji.glowing_vision", glowingKey, ClientViews.get().switchToolModeKey()).setStyle(TRANSCENDIUM_STYLE));
       }
 
-      if (stack.has((DataComponentType)ModComponents.NEUTRON_BARRIER.get())) {
+      if (stack.has(ModComponents.NEUTRON_BARRIER.get())) {
          String neutronKey = ClientViews.get().neutronBarrierKey();
          descLines.add(Component.translatable("tooltip.dingdongji.neutron_barrier", neutronKey, ClientViews.get().switchToolModeKey()).setStyle(TRANSCENDIUM_STYLE));
       }
 
-      if (stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      if (stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          String key = ClientViews.get().abilityKey();
-         descLines.add(Component.translatable("tooltip.dingdongji.stride_void_enhanced", new Object[]{key, ClientViews.get().switchToolModeKey()}).setStyle(TRANSCENDIUM_STYLE));
+         descLines.add(Component.translatable("tooltip.dingdongji.stride_void_enhanced", key, ClientViews.get().switchToolModeKey()).setStyle(TRANSCENDIUM_STYLE));
       }
 
-      if (stack.is((Item)ModItems.SQUAT_GENERATOR_LEGGINGS.get())) {
+      if (stack.is(ModItems.SQUAT_GENERATOR_LEGGINGS.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.squat_generator").setStyle(GRAY_STYLE));
       }
 
-      if (stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_LEGGINGS.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())
+         || stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())
+         || stack.is(ModItems.TRANSCENDIUM_LEGGINGS.get())
+         || stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.paranoid").setStyle(PARANOID_STYLE));
       }
 
-      if (stack.has((DataComponentType)ModComponents.MEANINGLESS.get())) {
+      if (stack.has(ModComponents.MEANINGLESS.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.meaningless").setStyle(FROST_STYLE));
          MeaninglessData mData = (MeaninglessData)stack.get((DataComponentType)ModComponents.MEANINGLESS_DATA.get());
          if (mData != null && !mData.convertedEnchantments().isEmpty()) {
             for (Holder<Enchantment> ench : mData.convertedEnchantments().keySet()) {
                int lvl = mData.convertedEnchantments().getLevel(ench);
-               Enchantment var10000 = (Enchantment)ench.value();
+               Enchantment var10000 = ench.value();
                Component enchName = Enchantment.getFullname(ench, lvl);
                descLines.add(enchName.copy().setStyle(CONVERTED_ENCH_STYLE));
             }
          }
 
-         ItemEnchantments ench = (ItemEnchantments)stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+         ItemEnchantments ench = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
          list.removeIf(line -> {
             for (Holder<Enchantment> holder : ench.keySet()) {
                int lvlx = ench.getLevel(holder);
-               Enchantment var10000x = (Enchantment)holder.value();
+               Enchantment var10000x = holder.value();
                Component enchLine = Enchantment.getFullname(holder, lvlx);
                if (line.getString().equals(enchLine.getString())) {
                   return true;
@@ -302,14 +300,14 @@ public class ModEvents {
          });
       }
 
-      if (stack.has((DataComponentType)ModComponents.FROST_WALK.get())) {
+      if (stack.has(ModComponents.FROST_WALK.get())) {
          String frostKey = ClientViews.get().abilityKey();
-         descLines.add(Component.translatable("tooltip.dingdongji.frost_walk", new Object[]{frostKey, ClientViews.get().switchToolModeKey()}).setStyle(FROST_ABILITY_STYLE));
+         descLines.add(Component.translatable("tooltip.dingdongji.frost_walk", frostKey, ClientViews.get().switchToolModeKey()).setStyle(FROST_ABILITY_STYLE));
       }
 
-      if (stack.is((Item)ModItems.SPECTRAL_BOOTS.get())) {
+      if (stack.is(ModItems.SPECTRAL_BOOTS.get())) {
          String phaseKey = ClientViews.get().abilityKey();
-         descLines.add(Component.translatable("tooltip.dingdongji.spectral_phase", new Object[]{phaseKey, ClientViews.get().switchToolModeKey()}).setStyle(SPECTRAL_PHASE_STYLE));
+         descLines.add(Component.translatable("tooltip.dingdongji.spectral_phase", phaseKey, ClientViews.get().switchToolModeKey()).setStyle(SPECTRAL_PHASE_STYLE));
       }
 
       // 套装行并入 descLines 末尾（跟随普通提示块，不再强制放 tooltip 最底）
@@ -327,31 +325,31 @@ public class ModEvents {
    }
 
    private static boolean isAnyJiArmor(ItemStack stack) {
-      return stack.is((Item)ModItems.JI_HELMET.get())
-         || stack.is((Item)ModItems.JI_CHESTPLATE.get())
-         || stack.is((Item)ModItems.JI_LEGGINGS.get())
-         || stack.is((Item)ModItems.JI_BOOTS.get());
+      return stack.is(ModItems.JI_HELMET.get())
+         || stack.is(ModItems.JI_CHESTPLATE.get())
+         || stack.is(ModItems.JI_LEGGINGS.get())
+         || stack.is(ModItems.JI_BOOTS.get());
    }
 
    private static boolean isAnyEmberArmor(ItemStack stack) {
-      return stack.is((Item)ModItems.EMBER_METAL_HELMET.get())
-         || stack.is((Item)ModItems.EMBER_METAL_CHESTPLATE.get())
-         || stack.is((Item)ModItems.EMBER_METAL_LEGGINGS.get())
-         || stack.is((Item)ModItems.EMBER_METAL_BOOTS.get());
+      return stack.is(ModItems.EMBER_METAL_HELMET.get())
+         || stack.is(ModItems.EMBER_METAL_CHESTPLATE.get())
+         || stack.is(ModItems.EMBER_METAL_LEGGINGS.get())
+         || stack.is(ModItems.EMBER_METAL_BOOTS.get());
    }
 
    private static boolean isAnyFrostArmor(ItemStack stack) {
-      return stack.is((Item)ModItems.FROST_METAL_HELMET.get())
-         || stack.is((Item)ModItems.FROST_METAL_CHESTPLATE.get())
-         || stack.is((Item)ModItems.FROST_METAL_LEGGINGS.get())
-         || stack.is((Item)ModItems.FROST_METAL_BOOTS.get());
+      return stack.is(ModItems.FROST_METAL_HELMET.get())
+         || stack.is(ModItems.FROST_METAL_CHESTPLATE.get())
+         || stack.is(ModItems.FROST_METAL_LEGGINGS.get())
+         || stack.is(ModItems.FROST_METAL_BOOTS.get());
    }
 
    private static boolean isAnyRoyalSteelArmor(ItemStack stack) {
-      return stack.is((Item)ModItems.ROYAL_STEEL_HELMET.get())
-         || stack.is((Item)ModItems.ROYAL_STEEL_CHESTPLATE.get())
-         || stack.is((Item)ModItems.ROYAL_STEEL_LEGGINGS.get())
-         || stack.is((Item)ModItems.ROYAL_STEEL_BOOTS.get());
+      return stack.is(ModItems.ROYAL_STEEL_HELMET.get())
+         || stack.is(ModItems.ROYAL_STEEL_CHESTPLATE.get())
+         || stack.is(ModItems.ROYAL_STEEL_LEGGINGS.get())
+         || stack.is(ModItems.ROYAL_STEEL_BOOTS.get());
    }
 
    // 叽砧被玩家手动放置时额外播放鸡受伤音效（放置音效本身由 SoundType 提供鸡叫）
@@ -360,7 +358,7 @@ public class ModEvents {
       if (!(event.getEntity() instanceof Player)) {
          return;
       }
-      if (!event.getPlacedBlock().is((net.minecraft.world.level.block.Block)com.dingdongji.mod.block.ModBlocks.JI_ANVIL.get())) {
+      if (!event.getPlacedBlock().is(com.dingdongji.mod.block.ModBlocks.JI_ANVIL.get())) {
          return;
       }
       if (!(event.getLevel() instanceof net.minecraft.world.level.Level level)) {
