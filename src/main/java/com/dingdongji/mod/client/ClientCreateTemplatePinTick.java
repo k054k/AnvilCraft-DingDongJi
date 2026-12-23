@@ -7,7 +7,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
@@ -16,7 +15,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * change is visible on the next frame without waiting for a server sync and
  * regardless of the integrated-server pause while the config screen is open.
  */
-@EventBusSubscriber(value = Dist.CLIENT, bus = Bus.GAME, modid = KryptonMod.MODID)
+@EventBusSubscriber(value = Dist.CLIENT, modid = KryptonMod.MODID)
 public final class ClientCreateTemplatePinTick {
    private ClientCreateTemplatePinTick() {
    }
