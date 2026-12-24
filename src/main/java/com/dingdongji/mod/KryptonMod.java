@@ -21,10 +21,14 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Mod("dingdongji")
 public class KryptonMod {
    public static final String MOD_ID = "dingdongji";
+   public static final String MOD_NAME = "DingDongJi";
+   public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 
    public static ResourceLocation modLoc(String path) {
       return ResourceLocation.fromNamespaceAndPath("dingdongji", path);

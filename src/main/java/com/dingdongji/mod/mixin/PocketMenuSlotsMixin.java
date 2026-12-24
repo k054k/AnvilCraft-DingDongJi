@@ -1,6 +1,7 @@
 package com.dingdongji.mod.mixin;
 
-import com.mojang.logging.LogUtils;
+import com.dingdongji.mod.KryptonMod;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -8,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
-import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -36,7 +36,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(InventoryMenu.class)
 public abstract class PocketMenuSlotsMixin {
-   private static final Logger LOGGER = LogUtils.getLogger();
    private static Method ddj$addSlotMethod;
    private static Field ddj$ownerField;
 
@@ -55,7 +54,7 @@ public abstract class PocketMenuSlotsMixin {
             }
          }
          if (ddj$addSlotMethod == null) {
-            LOGGER.warn("[DingDongJi][口袋] 未找到 AbstractContainerMenu.addSlot(Slot)，放弃补槽");
+             KryptonMod.LOGGER.warn("[口袋] 未找到 AbstractContainerMenu.addSlot(Slot)，放弃补槽");
             return;
          }
          if (ddj$ownerField == null) {
@@ -75,7 +74,7 @@ public abstract class PocketMenuSlotsMixin {
             ddj$addSlotMethod.invoke(this, pocketSlot);
          }
       } catch (Throwable t) {
-         LOGGER.warn("[DingDongJi][口袋] 补充深口袋槽位失败", t);
+          KryptonMod.LOGGER.warn("[口袋] 补充深口袋槽位失败", t);
       }
    }
 }

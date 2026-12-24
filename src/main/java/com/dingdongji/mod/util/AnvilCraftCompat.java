@@ -1,7 +1,7 @@
 package com.dingdongji.mod.util;
 
+import com.dingdongji.mod.KryptonMod;
 import com.mojang.datafixers.util.Unit;
-import com.mojang.logging.LogUtils;
 import java.lang.reflect.Field;
 import javax.annotation.Nullable;
 import com.dingdongji.mod.item.ModComponents;
@@ -15,10 +15,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.slf4j.Logger;
 
 public class AnvilCraftCompat {
-   private static final Logger LOGGER = LogUtils.getLogger();
    private static final ResourceLocation REFORGING_ID = ResourceLocation.parse("anvilcraft:reforging");
    private static final ResourceLocation ETERNAL_ID = ResourceLocation.parse("anvilcraft:eternal");
    private static final ResourceLocation PROVIDENCE_ID = ResourceLocation.parse("anvilcraft:providence");
@@ -48,7 +46,7 @@ public class AnvilCraftCompat {
                instanceField.setAccessible(true);
                eternalInstance = instanceField.get(null);
             } catch (Exception var5) {
-               LOGGER.warn("[DingDongJi] 无法反射获取 Eternal.INSTANCE", var5);
+                KryptonMod.LOGGER.warn("无法反射获取 Eternal.INSTANCE", var5);
             }
          }
 
@@ -59,7 +57,7 @@ public class AnvilCraftCompat {
                instanceField.setAccessible(true);
                providenceInstance = instanceField.get(null);
             } catch (Exception var4) {
-               LOGGER.warn("[DingDongJi] 无法反射获取 Providence.INSTANCE", var4);
+                KryptonMod.LOGGER.warn("无法反射获取 Providence.INSTANCE", var4);
             }
          }
       }
