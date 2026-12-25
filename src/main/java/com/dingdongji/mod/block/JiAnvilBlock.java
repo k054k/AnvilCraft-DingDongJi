@@ -20,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -30,10 +29,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class JiAnvilBlock extends AnvilBlock {
    private static final Style GRAY_STYLE = Style.EMPTY.withColor(11184810);
    private static final VoxelShape SHAPE_NS = Shapes.or(
-      Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0), new VoxelShape[]{Block.box(5.0, 4.0, 4.0, 11.0, 10.0, 12.0), Block.box(3.0, 10.0, 0.0, 13.0, 16.0, 16.0)}
+      Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0),
+       Block.box(5.0, 4.0, 4.0, 11.0, 10.0, 12.0), Block.box(3.0, 10.0, 0.0, 13.0, 16.0, 16.0)
    );
    private static final VoxelShape SHAPE_EW = Shapes.or(
-      Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0), new VoxelShape[]{Block.box(4.0, 4.0, 5.0, 12.0, 10.0, 11.0), Block.box(0.0, 10.0, 3.0, 16.0, 16.0, 13.0)}
+      Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0),
+       Block.box(4.0, 4.0, 5.0, 12.0, 10.0, 11.0), Block.box(0.0, 10.0, 3.0, 16.0, 16.0, 13.0)
    );
 
    public JiAnvilBlock(Properties properties) {
@@ -41,12 +42,12 @@ public class JiAnvilBlock extends AnvilBlock {
    }
 
    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-      Direction facing = (Direction)state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+      Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
       return facing != Direction.NORTH && facing != Direction.SOUTH ? SHAPE_EW : SHAPE_NS;
    }
 
    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-      Direction facing = (Direction)state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+      Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
       return facing != Direction.NORTH && facing != Direction.SOUTH ? SHAPE_EW : SHAPE_NS;
    }
 

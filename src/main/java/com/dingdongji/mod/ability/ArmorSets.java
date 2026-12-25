@@ -4,7 +4,6 @@ import com.dingdongji.mod.item.ModComponents;
 import com.dingdongji.mod.item.ModItems;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +13,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class ArmorSets {
@@ -24,39 +22,39 @@ public class ArmorSets {
    }
 
    public static boolean hasFullJiSet(Player player) {
-      return player.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.JI_HELMET.get())
-         && player.getItemBySlot(EquipmentSlot.CHEST).is((Item)ModItems.JI_CHESTPLATE.get())
-         && player.getItemBySlot(EquipmentSlot.LEGS).is((Item)ModItems.JI_LEGGINGS.get())
-         && player.getItemBySlot(EquipmentSlot.FEET).is((Item)ModItems.JI_BOOTS.get());
+      return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.JI_HELMET.get())
+         && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.JI_CHESTPLATE.get())
+         && player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.JI_LEGGINGS.get())
+         && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.JI_BOOTS.get());
    }
 
    public static boolean hasFullSpectralSet(Player player) {
-      boolean head = player.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.SPECTRAL_HELMET.get());
-      boolean chest = player.getItemBySlot(EquipmentSlot.CHEST).is((Item)ModItems.SPECTRAL_CHESTPLATE.get());
-      boolean legs = player.getItemBySlot(EquipmentSlot.LEGS).is((Item)ModItems.SPECTRAL_LEGGINGS.get());
-      boolean feet = player.getItemBySlot(EquipmentSlot.FEET).is((Item)ModItems.SPECTRAL_BOOTS.get());
+      boolean head = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.SPECTRAL_HELMET.get());
+      boolean chest = player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.SPECTRAL_CHESTPLATE.get());
+      boolean legs = player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.SPECTRAL_LEGGINGS.get());
+      boolean feet = player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.SPECTRAL_BOOTS.get());
       return head && chest && legs && feet;
    }
 
    public static boolean hasFullEmberSet(Player player) {
-      return player.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.EMBER_METAL_HELMET.get())
-         && player.getItemBySlot(EquipmentSlot.CHEST).is((Item)ModItems.EMBER_METAL_CHESTPLATE.get())
-         && player.getItemBySlot(EquipmentSlot.LEGS).is((Item)ModItems.EMBER_METAL_LEGGINGS.get())
-         && player.getItemBySlot(EquipmentSlot.FEET).is((Item)ModItems.EMBER_METAL_BOOTS.get());
+      return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.EMBER_METAL_HELMET.get())
+         && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.EMBER_METAL_CHESTPLATE.get())
+         && player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.EMBER_METAL_LEGGINGS.get())
+         && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.EMBER_METAL_BOOTS.get());
    }
 
    public static boolean hasFullFrostSet(Player player) {
-      return player.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.FROST_METAL_HELMET.get())
-         && player.getItemBySlot(EquipmentSlot.CHEST).is((Item)ModItems.FROST_METAL_CHESTPLATE.get())
-         && player.getItemBySlot(EquipmentSlot.LEGS).is((Item)ModItems.FROST_METAL_LEGGINGS.get())
-         && player.getItemBySlot(EquipmentSlot.FEET).is((Item)ModItems.FROST_METAL_BOOTS.get());
+      return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.FROST_METAL_HELMET.get())
+         && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.FROST_METAL_CHESTPLATE.get())
+         && player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.FROST_METAL_LEGGINGS.get())
+         && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.FROST_METAL_BOOTS.get());
    }
 
    public static boolean hasFullRoyalSet(Player player) {
-      return player.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.ROYAL_STEEL_HELMET.get())
-         && player.getItemBySlot(EquipmentSlot.CHEST).is((Item)ModItems.ROYAL_STEEL_CHESTPLATE.get())
-         && player.getItemBySlot(EquipmentSlot.LEGS).is((Item)ModItems.ROYAL_STEEL_LEGGINGS.get())
-         && player.getItemBySlot(EquipmentSlot.FEET).is((Item)ModItems.ROYAL_STEEL_BOOTS.get());
+      return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ROYAL_STEEL_HELMET.get())
+         && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.ROYAL_STEEL_CHESTPLATE.get())
+         && player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.ROYAL_STEEL_LEGGINGS.get())
+         && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ROYAL_STEEL_BOOTS.get());
    }
 
    /**
@@ -69,7 +67,7 @@ public class ArmorSets {
    public static boolean isArmorProtectedDamage(Player player, DamageSource source) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
       boolean fullTrans = hasFullTranscendiumSet(player);
-      if (boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get()) && source.is(DamageTypes.FALL)) {
+      if (boots.is(ModItems.TRANSCENDIUM_BOOTS.get()) && source.is(DamageTypes.FALL)) {
          return true;
       }
       if (source.is(DamageTypeTags.IS_FIRE) && (hasFullEmberSet(player) || fullTrans)) {
@@ -91,10 +89,10 @@ public class ArmorSets {
    }
 
    public static boolean hasFullTranscendiumSet(Player player) {
-      return player.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.TRANSCENDIUM_HELMET.get())
-         && player.getItemBySlot(EquipmentSlot.CHEST).is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())
-         && player.getItemBySlot(EquipmentSlot.LEGS).is((Item)ModItems.TRANSCENDIUM_LEGGINGS.get())
-         && player.getItemBySlot(EquipmentSlot.FEET).is((Item)ModItems.TRANSCENDIUM_BOOTS.get());
+      return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.TRANSCENDIUM_HELMET.get())
+         && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.TRANSCENDIUM_CHESTPLATE.get())
+         && player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.TRANSCENDIUM_LEGGINGS.get())
+         && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.TRANSCENDIUM_BOOTS.get());
    }
 
    /**
@@ -115,7 +113,7 @@ public class ArmorSets {
    public static boolean ignoresBlockSlowdown(Entity entity) {
       if (entity instanceof Player player) {
          ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-         if (!boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get()) && !boots.has((DataComponentType)ModComponents.FROST_WALK.get())) {
+         if (!boots.is(ModItems.TRANSCENDIUM_BOOTS.get()) && !boots.has(ModComponents.FROST_WALK.get())) {
             return hasFullFrostSet(player);
          } else {
             return true;

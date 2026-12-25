@@ -64,6 +64,6 @@ public class ModBlocks {
    );
 
    public static Supplier<BlockItem> createBlockItem(DeferredBlock<? extends Block> block) {
-      return () -> new BlockItem((Block)block.get(), new net.minecraft.world.item.Item.Properties());
+      return () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties());
    }
 }

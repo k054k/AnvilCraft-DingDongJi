@@ -21,7 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
@@ -33,7 +32,7 @@ public class GlowingVision {
 
    public static void handleTranscendiumHelmet(Player player) {
       ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-      boolean wearingHelmet = helmet.is((Item) ModItems.TRANSCENDIUM_HELMET.get());
+      boolean wearingHelmet = helmet.is(ModItems.TRANSCENDIUM_HELMET.get());
       if (wearingHelmet && player.hasEffect(MobEffects.DARKNESS)) {
          player.removeEffect(MobEffects.DARKNESS);
       }
@@ -55,7 +54,7 @@ public class GlowingVision {
       }
 
       int range = vision.range() * 2;
-      AABB area = player.getBoundingBox().inflate((double) range);
+      AABB area = player.getBoundingBox().inflate(range);
 
       Set<UUID> current = new HashSet<>();
       for (LivingEntity living : player.level()
@@ -103,7 +102,7 @@ public class GlowingVision {
    }
 
    public static void onLivingBreathe(LivingBreatheEvent event) {
-      if (event.getEntity() instanceof Player player && player.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.TRANSCENDIUM_HELMET.get())) {
+      if (event.getEntity() instanceof Player player && player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.TRANSCENDIUM_HELMET.get())) {
          event.setCanBreathe(true);
          // 一次回满氧气（取代旧的 EntityAirDataAccessor 反射写数据）
          event.setRefillAirAmount(Math.max(event.getRefillAirAmount(), player.getMaxAirSupply()));
@@ -124,7 +123,7 @@ public class GlowingVision {
 
    public static void toggleGlowingVision(ServerPlayer player) {
       ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-      if (helmet.is((Item)ModItems.TRANSCENDIUM_HELMET.get())) {
+      if (helmet.is(ModItems.TRANSCENDIUM_HELMET.get())) {
          UUID uuid = player.getUUID();
          int nextMode = (ModArmorSetHandler.HELMET_MODE.getOrDefault(uuid, 5) + 1) % 6;
          ModArmorSetHandler.HELMET_MODE.put(uuid, nextMode);

@@ -15,7 +15,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class ComfortableAbility {
@@ -25,7 +24,7 @@ public class ComfortableAbility {
 
    public static void toggleComfortable(ServerPlayer player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      if (boots.is((Item)ModItems.ROYAL_STEEL_BOOTS.get())) {
+      if (boots.is(ModItems.ROYAL_STEEL_BOOTS.get())) {
          UUID uuid = player.getUUID();
          boolean enabled = COMFORTABLE_ENABLED.getOrDefault(uuid, false);
          enabled = !enabled;
@@ -37,7 +36,7 @@ public class ComfortableAbility {
 
    public static void handleComfortable(Player player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      boolean hasComfort = boots.is((Item)ModItems.ROYAL_STEEL_BOOTS.get()) && COMFORTABLE_ENABLED.getOrDefault(player.getUUID(), false);
+      boolean hasComfort = boots.is(ModItems.ROYAL_STEEL_BOOTS.get()) && COMFORTABLE_ENABLED.getOrDefault(player.getUUID(), false);
       AttributeInstance moveSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
       AttributeInstance stepHeight = player.getAttribute(Attributes.STEP_HEIGHT);
       if (hasComfort) {

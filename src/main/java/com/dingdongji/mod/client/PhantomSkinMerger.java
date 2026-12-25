@@ -127,7 +127,7 @@ public final class PhantomSkinMerger {
 
    private static NativeImage build(ResourceLocation skin, Path root) throws Exception {
       String file = skin.getPath().substring(skin.getPath().lastIndexOf('/') + 1);
-      NativeImage image = null;
+      NativeImage image;
       InputStream in = null;
       try {
          if (root != null && skin.getPath().startsWith("skins/")) {

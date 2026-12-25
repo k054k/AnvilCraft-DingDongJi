@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * change is visible on the next frame without waiting for a server sync and
  * regardless of the integrated-server pause while the config screen is open.
  */
-@EventBusSubscriber(value = Dist.CLIENT, modid = KryptonMod.MODID)
+@EventBusSubscriber(value = Dist.CLIENT, modid = KryptonMod.MOD_ID)
 public final class ClientCreateTemplatePinTick {
    private ClientCreateTemplatePinTick() {
    }

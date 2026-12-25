@@ -1,13 +1,9 @@
 package com.dingdongji.mod.item;
 
 import com.dingdongji.mod.block.ModBlocks;
-import com.dingdongji.mod.item.component.BarrierIComponent;
-import com.dingdongji.mod.item.component.BarrierIIComponent;
 import com.dingdongji.mod.item.component.ComfortableComponent;
 import com.dingdongji.mod.item.component.CreateTemplateMode;
-import com.dingdongji.mod.item.component.EmberRegenComponent;
 import com.dingdongji.mod.item.component.FrostWalkComponent;
-import com.dingdongji.mod.item.component.FrostWardComponent;
 import com.dingdongji.mod.item.component.GlowingVisionComponent;
 import com.dingdongji.mod.item.component.HeatInsulationComponent;
 import com.dingdongji.mod.item.component.LavaWalkerComponent;
@@ -16,7 +12,6 @@ import com.dingdongji.mod.item.component.NeutronBarrierComponent;
 import com.dingdongji.mod.item.component.RoyalSteelAffinityComponent;
 import com.dingdongji.mod.item.template.CreateTemplateItem;
 import com.dingdongji.mod.item.template.JiUpgradeTemplateItem;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -40,7 +35,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.component.ItemAttributeModifiers.Builder;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -55,30 +49,30 @@ public class ModItems {
                .stacksTo(1)
                .rarity(Rarity.EPIC)
                .fireResistant()
-               .component((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT)
+               .component(ModComponents.CREATE_TEMPLATE_MODE.get(), CreateTemplateMode.DEFAULT)
          )
    );
    public static final ResourceLocation CREATE_TEMPLATE_ID = ResourceLocation.fromNamespaceAndPath("dingdongji", "create_template");
-   public static final DeferredItem<BlockItem> JI_ANVIL = ITEMS.register("ji_anvil", () -> new BlockItem((Block)ModBlocks.JI_ANVIL.get(), new Properties()));
+   public static final DeferredItem<BlockItem> JI_ANVIL = ITEMS.register("ji_anvil", () -> new BlockItem(ModBlocks.JI_ANVIL.get(), new Properties()));
    public static final DeferredItem<BlackHoleSwordItem> BLACK_HOLE_SWORD = ITEMS.register("black_hole_sword", BlackHoleSwordItem::new);
    public static final DeferredItem<WhiteHoleSwordItem> WHITE_HOLE_SWORD = ITEMS.register("white_hole_sword", () -> new WhiteHoleSwordItem(29));
    public static final DeferredItem<BlockItem> KEJI_BLOCK = ITEMS.register(
-      "keji_block", () -> new BlockItem((Block)ModBlocks.KEJI_BLOCK.get(), new Properties())
+      "keji_block", () -> new BlockItem(ModBlocks.KEJI_BLOCK.get(), new Properties())
    );
    public static final DeferredItem<BlockItem> HEAVY_GOLD_BLOCK = ITEMS.register(
-      "heavy_gold_block", () -> new BlockItem((Block)ModBlocks.HEAVY_GOLD_BLOCK.get(), new Properties())
+      "heavy_gold_block", () -> new BlockItem(ModBlocks.HEAVY_GOLD_BLOCK.get(), new Properties())
    );
    public static final DeferredItem<CursedHeavyGoldBlockItem> CURSED_HEAVY_GOLD_BLOCK = ITEMS.register(
-      "cursed_heavy_gold_block", () -> new CursedHeavyGoldBlockItem((Block)ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get(), new Properties())
+      "cursed_heavy_gold_block", () -> new CursedHeavyGoldBlockItem(ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get(), new Properties())
    );
    public static final DeferredItem<EnchantedHeavyGoldBlockItem> ENCHANTED_HEAVY_GOLD_BLOCK = ITEMS.register(
-      "enchanted_heavy_gold_block", () -> new EnchantedHeavyGoldBlockItem((Block)ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get(), new Properties())
+      "enchanted_heavy_gold_block", () -> new EnchantedHeavyGoldBlockItem(ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get(), new Properties())
    );
    public static final DeferredItem<SupercooledFrostMetalBlockItem> SUPERCOOLED_FROST_METAL_BLOCK = ITEMS.register(
-      "supercooled_frost_metal_block", () -> new SupercooledFrostMetalBlockItem((Block)ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get(), new Properties())
+      "supercooled_frost_metal_block", () -> new SupercooledFrostMetalBlockItem(ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get(), new Properties())
    );
    public static final DeferredItem<BlockItem> ANCHORED_BEACON = ITEMS.register(
-      "anchored_beacon", () -> new BlockItem((Block)ModBlocks.ANCHORED_BEACON.get(), new Properties().rarity(Rarity.RARE))
+      "anchored_beacon", () -> new BlockItem(ModBlocks.ANCHORED_BEACON.get(), new Properties().rarity(Rarity.RARE))
    );
    public static final DeferredItem<Item> JI_INGOT = ITEMS.register("ji_ingot", () -> new Item(new Properties()));
    public static final DeferredItem<Item> JI_UPGRADE = ITEMS.register("ji_upgrade", () -> new JiUpgradeTemplateItem(new Properties()));
@@ -104,7 +98,7 @@ public class ModItems {
       }
 
       public Ingredient getRepairIngredient() {
-         return Ingredient.of(new ItemLike[]{JI_INGOT.get()});
+         return Ingredient.of(JI_INGOT.get());
       }
    };
    public static final DeferredItem<SwordItem> JI_SWORD = ITEMS.register(
@@ -148,7 +142,7 @@ public class ModItems {
             Type.BOOTS,
             new Properties()
                .durability(vanillaArmor(Type.BOOTS, 33))
-               .component((DataComponentType)ModComponents.COMFORTABLE.get(), ComfortableComponent.INSTANCE)
+               .component(ModComponents.COMFORTABLE.get(), ComfortableComponent.INSTANCE)
          )
    );
    public static final DeferredItem<ArmorItem> FROST_METAL_HELMET = ITEMS.register(
@@ -158,7 +152,7 @@ public class ModItems {
             Type.HELMET,
             new Properties()
                .durability(vanillaArmor(Type.HELMET, 37))
-               .component((DataComponentType)ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT)
+               .component(ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT)
          )
    );
    public static final DeferredItem<ArmorItem> FROST_METAL_CHESTPLATE = ITEMS.register(
@@ -176,7 +170,7 @@ public class ModItems {
             Type.LEGGINGS,
             new Properties()
                .durability(vanillaArmor(Type.LEGGINGS, 37))
-               .component((DataComponentType)ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT)
+               .component(ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT)
          )
    );
    public static final DeferredItem<ArmorItem> FROST_METAL_BOOTS = ITEMS.register(
@@ -186,8 +180,8 @@ public class ModItems {
             Type.BOOTS,
             new Properties()
                .durability(vanillaArmor(Type.BOOTS, 37))
-               .component((DataComponentType)ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT)
-               .component((DataComponentType)ModComponents.FROST_WALK.get(), FrostWalkComponent.INSTANCE)
+               .component(ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT)
+               .component(ModComponents.FROST_WALK.get(), FrostWalkComponent.INSTANCE)
          )
    );
    public static final DeferredItem<ArmorItem> EMBER_METAL_HELMET = ITEMS.register(
@@ -198,7 +192,7 @@ public class ModItems {
             new Properties()
                .durability(vanillaArmor(Type.HELMET, 37))
                .fireResistant()
-               .component((DataComponentType)ModComponents.HEAT_INSULATION.get(), HeatInsulationComponent.INSTANCE)
+               .component(ModComponents.HEAT_INSULATION.get(), HeatInsulationComponent.INSTANCE)
          )
    );
    public static final DeferredItem<ArmorItem> EMBER_METAL_CHESTPLATE = ITEMS.register(
@@ -227,7 +221,7 @@ public class ModItems {
             new Properties()
                .durability(vanillaArmor(Type.BOOTS, 37))
                .fireResistant()
-               .component((DataComponentType)ModComponents.LAVA_WALKER.get(), LavaWalkerComponent.INSTANCE)
+               .component(ModComponents.LAVA_WALKER.get(), LavaWalkerComponent.INSTANCE)
          )
    );
    public static final DeferredItem<ArmorItem> TRANSCENDIUM_HELMET = ITEMS.register(
@@ -238,7 +232,7 @@ public class ModItems {
             unbreakableArmor()
                .fireResistant()
                .rarity(Rarity.EPIC)
-               .component((DataComponentType)ModComponents.GLOWING_VISION.get(), GlowingVisionComponent.DEFAULT)
+               .component(ModComponents.GLOWING_VISION.get(), GlowingVisionComponent.DEFAULT)
          )
    );
    public static final DeferredItem<ArmorItem> TRANSCENDIUM_CHESTPLATE = ITEMS.register(
@@ -289,7 +283,7 @@ public class ModItems {
    );
 
    public static boolean isCreateTemplate(ItemStack stack) {
-      return !stack.isEmpty() && stack.is((Item)CREATE_TEMPLATE.get());
+      return !stack.isEmpty() && stack.is(CREATE_TEMPLATE.get());
    }
 
    private static int vanillaArmor(Type type, int multiplier) {
@@ -314,13 +308,13 @@ public class ModItems {
    private static Properties royalSteelChestProperties() {
       return new Properties()
          .durability(vanillaArmor(Type.CHESTPLATE, 33))
-         .component((DataComponentType)ModComponents.ROYAL_STEEL_AFFINITY.get(), RoyalSteelAffinityComponent.INSTANCE);
+         .component(ModComponents.ROYAL_STEEL_AFFINITY.get(), RoyalSteelAffinityComponent.INSTANCE);
    }
 
    private static Properties frostMetalChestProperties() {
       return new Properties()
          .durability(vanillaArmor(Type.CHESTPLATE, 37))
-         .component((DataComponentType)ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT);
+         .component(ModComponents.MEANINGLESS.get(), MeaninglessComponent.DEFAULT);
    }
 
    private static Properties emberMetalChestProperties() {
@@ -333,7 +327,7 @@ public class ModItems {
       return unbreakableArmor()
          .fireResistant()
          .rarity(Rarity.EPIC)
-         .component((DataComponentType)ModComponents.NEUTRON_BARRIER.get(), NeutronBarrierComponent.INSTANCE);
+         .component(ModComponents.NEUTRON_BARRIER.get(), NeutronBarrierComponent.INSTANCE);
    }
 
    private static ItemAttributeModifiers createJiSwordAttributes() {

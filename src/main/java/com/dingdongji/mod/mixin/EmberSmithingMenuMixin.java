@@ -31,7 +31,7 @@ public abstract class EmberSmithingMenuMixin {
    private boolean redirectIsHolder(ItemStack stack, Holder<Item> holder) {
       boolean original = stack.getItem() == holder.value();
       if (!original) {
-         ResourceLocation holderId = BuiltInRegistries.ITEM.getKey((Item)holder.value());
+         ResourceLocation holderId = BuiltInRegistries.ITEM.getKey(holder.value());
          if (holderId.equals(ResourceLocation.parse("anvilcraft:eight_to_one_smithing_template")) && ModItems.isCreateTemplate(stack)) {
             CreateTemplateMode mode = (CreateTemplateMode)stack.get((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get());
             if (mode != null && "delta".equals(mode.mode())) {
@@ -54,7 +54,7 @@ public abstract class EmberSmithingMenuMixin {
    )
    private void onGetInputSize(CallbackInfoReturnable<Integer> cir) {
       ItemStack t = ((AbstractContainerMenu)(Object)this).getSlot(0).getItem();
-      if (t.is((Item)ModItems.CREATE_TEMPLATE.get())) {
+      if (t.is(ModItems.CREATE_TEMPLATE.get())) {
          CreateTemplateMode m = (CreateTemplateMode)t.get((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get());
          if (m != null) {
             String var4 = m.mode();
@@ -78,7 +78,7 @@ public abstract class EmberSmithingMenuMixin {
    private void onCanCreateResult(CallbackInfoReturnable<Boolean> cir) {
       AbstractContainerMenu self = (AbstractContainerMenu)(Object)this;
       ItemStack t = self.getSlot(0).getItem();
-      if (t.is((Item)ModItems.CREATE_TEMPLATE.get())) {
+      if (t.is(ModItems.CREATE_TEMPLATE.get())) {
          if (self.getSlot(1).getItem().isEmpty()) {
             cir.setReturnValue(false);
          } else {

@@ -1,11 +1,11 @@
 package com.dingdongji.mod.mixin;
 
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.util.AnvilCraftCompat;
-import com.mojang.logging.LogUtils;
+
 import java.lang.reflect.Field;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,7 +32,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(targets = "dev.dubhe.anvilcraft.inventory.PocketSlot", priority = 2000, remap = false)
 public abstract class PocketSlotLayoutMixin {
-   private static final Logger LOGGER = LogUtils.getLogger();
    private static Field slotXField;
    private static Field slotYField;
 
@@ -104,7 +103,7 @@ public abstract class PocketSlotLayoutMixin {
          slotYField.setInt(this, y);
          return true;
       } catch (ReflectiveOperationException e) {
-         LOGGER.warn("[DingDongJi][口袋] 无法反射写入 Slot.x/y，口袋坐标接管失败", e);
+         KryptonMod.LOGGER.warn("[口袋] 无法反射写入 Slot.x/y，口袋坐标接管失败", e);
          return false;
       }
    }

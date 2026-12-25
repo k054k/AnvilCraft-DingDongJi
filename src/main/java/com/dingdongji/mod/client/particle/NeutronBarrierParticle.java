@@ -111,9 +111,9 @@ public class NeutronBarrierParticle extends TextureSheetParticle {
 
    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
       Vec3 camPos = camera.getPosition();
-      float cx = (float)(Mth.lerp((double)partialTick, this.xo, this.x) - camPos.x);
-      float cy = (float)(Mth.lerp((double)partialTick, this.yo, this.y) - camPos.y);
-      float cz = (float)(Mth.lerp((double)partialTick, this.zo, this.z) - camPos.z);
+      float cx = (float)(Mth.lerp(partialTick, this.xo, this.x) - camPos.x);
+      float cy = (float)(Mth.lerp(partialTick, this.yo, this.y) - camPos.y);
+      float cz = (float)(Mth.lerp(partialTick, this.zo, this.z) - camPos.z);
       float size = this.getQuadSize(partialTick);
       float u0 = this.getU0();
       float u1 = this.getU1();
@@ -135,8 +135,8 @@ public class NeutronBarrierParticle extends TextureSheetParticle {
          // Continuous spin angle — lerped from spinAngleO → spinAngle across
          // partialTick, so the orbit rotates smoothly regardless of FPS.
          float rotAngle = -Mth.lerp(partialTick, this.spinAngleO, this.spinAngle);
-         float cR = (float)Math.cos((double)rotAngle);
-         float sR = (float)Math.sin((double)rotAngle);
+         float cR = (float)Math.cos(rotAngle);
+         float sR = (float)Math.sin(rotAngle);
          float rxx = rightV.x * cR + upV2.x * sR;
          float ryy = rightV.y * cR + upV2.y * sR;
          float rzz = rightV.z * cR + upV2.z * sR;

@@ -49,7 +49,7 @@ public abstract class ItemStackMixin {
     */
    public boolean hasCraftingRemainingItem() {
       ItemStack self = (ItemStack)(Object)this;
-      if (self.has((DataComponentType)ModComponents.POUCH_CAPACITY.get())) {
+      if (self.has(ModComponents.POUCH_CAPACITY.get())) {
          return true;
       }
       return self.getItem().hasCraftingRemainingItem(self);

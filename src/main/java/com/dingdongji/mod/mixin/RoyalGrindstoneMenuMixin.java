@@ -79,7 +79,7 @@ public abstract class RoyalGrindstoneMenuMixin {
       ItemStack tool = this.repairToolSlots.getItem(0);
       ItemStack material = this.repairMaterialSlots.getItem(0);
       ItemStack resultMaterial = this.resultMaterialSlots.getItem(0);
-      Item heavyGoldItem = (Item) ModItems.HEAVY_GOLD_BLOCK.get();
+      Item heavyGoldItem = ModItems.HEAVY_GOLD_BLOCK.get();
       // 非重质金块材料：交给本体逻辑
       if (material.getItem() != heavyGoldItem) {
          return;

@@ -18,8 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(
    value = dev.dubhe.anvilcraft.integration.jei.category.BeaconConversionCategory.class,
-   remap = false,
-   priority = 1000
+   remap = false
 )
 public abstract class BeaconConversionRegisterMixin {
    @Inject(

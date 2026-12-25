@@ -1,5 +1,6 @@
 package com.dingdongji.mod.client;
 
+import com.dingdongji.mod.KryptonMod;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,8 +21,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Drives the emissive armor glow from the actual animation definitions of the
@@ -44,8 +43,6 @@ import org.slf4j.LoggerFactory;
  */
 @EventBusSubscriber({Dist.CLIENT})
 public final class GlowPhaseTracker {
-   private static final Logger LOGGER = LoggerFactory.getLogger("DingDongJi/GlowPhase");
-
    public enum Outline {
       EMBER("anvilcraft", "block/ember_metal_block_outline"),
       FROST("anvilcraft", "block/frost_metal_block_outline"),
@@ -148,7 +145,7 @@ public final class GlowPhaseTracker {
             pulse = 0L;
          }
       } catch (Throwable t) {
-         LOGGER.warn("Failed to parse glow outline animation metadata, using fallback breathing", t);
+         KryptonMod.LOGGER.warn("Failed to parse glow outline animation metadata, using fallback breathing", t);
       }
    }
 
@@ -191,7 +188,7 @@ public final class GlowPhaseTracker {
                   return entries.isEmpty() ? null : new Timeline(entries, interpolate);
                }
             } catch (Exception e) {
-               LOGGER.warn("Failed to read {}", mcmeta, e);
+               KryptonMod.LOGGER.warn("Failed to read {}", mcmeta, e);
                return null;
             }
          }

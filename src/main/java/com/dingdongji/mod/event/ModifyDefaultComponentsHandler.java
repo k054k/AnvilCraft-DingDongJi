@@ -1,17 +1,16 @@
 package com.dingdongji.mod.event;
 
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.item.ModItems;
 import com.mojang.datafixers.util.Unit;
-import com.mojang.logging.LogUtils;
+
 import java.lang.reflect.Field;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
-import org.slf4j.Logger;
 
 public class ModifyDefaultComponentsHandler {
-   private static final Logger LOGGER = LogUtils.getLogger();
    private static DataComponentType<?> cachedReforging = null;
    private static DataComponentType<?> cachedEternal = null;
    private static DataComponentType<?> cachedProvidence = null;
@@ -23,25 +22,25 @@ public class ModifyDefaultComponentsHandler {
    public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
       initComponents();
       if (initialized && (cachedReforging != null || cachedEternal != null || cachedProvidence != null)) {
-         setProvidence(event, (Item)ModItems.JI_SWORD.get());
-         setProvidence(event, (Item)ModItems.JI_PICKAXE.get());
-         setProvidence(event, (Item)ModItems.JI_HELMET.get());
-         setProvidence(event, (Item)ModItems.JI_CHESTPLATE.get());
-         setProvidence(event, (Item)ModItems.JI_LEGGINGS.get());
-         setProvidence(event, (Item)ModItems.JI_BOOTS.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_HELMET.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_CHESTPLATE.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_LEGGINGS.get());
-         setReforging(event, (Item)ModItems.EMBER_METAL_BOOTS.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_HELMET.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_CHESTPLATE.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_LEGGINGS.get());
-         setEternal(event, (Item)ModItems.TRANSCENDIUM_BOOTS.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_HELMET.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_CHESTPLATE.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_LEGGINGS.get());
-         setProvidence(event, (Item)ModItems.TRANSCENDIUM_BOOTS.get());
-         setEternal(event, (Item)ModItems.CREATE_TEMPLATE.get());
+         setProvidence(event, ModItems.JI_SWORD.get());
+         setProvidence(event, ModItems.JI_PICKAXE.get());
+         setProvidence(event, ModItems.JI_HELMET.get());
+         setProvidence(event, ModItems.JI_CHESTPLATE.get());
+         setProvidence(event, ModItems.JI_LEGGINGS.get());
+         setProvidence(event, ModItems.JI_BOOTS.get());
+         setReforging(event, ModItems.EMBER_METAL_HELMET.get());
+         setReforging(event, ModItems.EMBER_METAL_CHESTPLATE.get());
+         setReforging(event, ModItems.EMBER_METAL_LEGGINGS.get());
+         setReforging(event, ModItems.EMBER_METAL_BOOTS.get());
+         setEternal(event, ModItems.TRANSCENDIUM_HELMET.get());
+         setEternal(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
+         setEternal(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
+         setEternal(event, ModItems.TRANSCENDIUM_BOOTS.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_HELMET.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
+         setProvidence(event, ModItems.TRANSCENDIUM_BOOTS.get());
+         setEternal(event, ModItems.CREATE_TEMPLATE.get());
       }
    }
 
@@ -69,7 +68,7 @@ public class ModifyDefaultComponentsHandler {
                instanceField.setAccessible(true);
                eternalInstance = instanceField.get(null);
             } catch (Exception var3) {
-               LOGGER.warn("[DingDongJi] 获取 Eternal.INSTANCE 失败", var3);
+                KryptonMod.LOGGER.warn("获取 Eternal.INSTANCE 失败", var3);
             }
          }
 
@@ -80,7 +79,7 @@ public class ModifyDefaultComponentsHandler {
                instanceField.setAccessible(true);
                providenceInstance = instanceField.get(null);
             } catch (Exception var2) {
-               LOGGER.warn("[DingDongJi] 获取 Providence.INSTANCE 失败", var2);
+                KryptonMod.LOGGER.warn("获取 Providence.INSTANCE 失败", var2);
             }
          }
       }
@@ -92,7 +91,7 @@ public class ModifyDefaultComponentsHandler {
          field.setAccessible(true);
          return (DataComponentType<?>)field.get(null);
       } catch (Exception var3) {
-         LOGGER.warn("[DingDongJi] 读取 ModComponents.{} 失败: {}", fieldName, var3.getMessage());
+          KryptonMod.LOGGER.warn("读取 ModComponents.{} 失败: {}", fieldName, var3.getMessage());
          return null;
       }
    }

@@ -1,11 +1,12 @@
 package com.dingdongji.mod.integration.jei;
 
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.block.ModBlocks;
 import com.dingdongji.mod.init.ModRecipes;
 import dev.dubhe.anvilcraft.integration.jei.AnvilCraftJeiPlugin;
 import com.dingdongji.mod.recipe.ItemPortalConversionRecipe;
 import com.dingdongji.mod.util.AnvilCraftCompat;
-import com.mojang.logging.LogUtils;
+
 import java.lang.reflect.Field;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
@@ -31,7 +32,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
-import org.slf4j.Logger;
 
 /**
  * 叮咚叽 JEI 适配：为玩家背包界面（{@link InventoryScreen}）以及创造模式
@@ -54,8 +54,7 @@ import org.slf4j.Logger;
  */
 @JeiPlugin
 public class DdjJeiPlugin implements IModPlugin {
-   private static final Logger LOGGER = LogUtils.getLogger();
-   private static final ResourceLocation PLUGIN_UID =
+    private static final ResourceLocation PLUGIN_UID =
       ResourceLocation.fromNamespaceAndPath("dingdongji", "jei_plugin");
 
    private static final int PANEL_WIDTH = 44;
@@ -95,7 +94,7 @@ public class DdjJeiPlugin implements IModPlugin {
 
       ClientPacketListener connection = Minecraft.getInstance().getConnection();
       if (connection == null) {
-         LOGGER.warn("[DingDongJi][JEI] 无法注册物品传送门转换配方：客户端连接为空");
+          KryptonMod.LOGGER.warn("[JEI] 无法注册物品传送门转换配方：客户端连接为空");
          return;
       }
 

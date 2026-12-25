@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem.Type;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemAttributeModifiers.Builder;
@@ -40,7 +38,7 @@ public class TranscendiumSet {
 
    public static void toggleTranscendiumPhase(ServerPlayer player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      if (boots.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      if (boots.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          UUID uuid = player.getUUID();
          boolean enabled = !TRANSCENDIUM_PHASE_ENABLED.getOrDefault(uuid, false);
          if (enabled && !ArmorSets.hasFullTranscendiumSet(player)) {
@@ -100,15 +98,15 @@ public class TranscendiumSet {
    }
 
    private static void tryConvertFrostMetalPiece(Player player, ItemStack stack) {
-      Type type = null;
-      if (stack.is((Item)ModItems.FROST_METAL_HELMET.get())) {
+      Type type;
+      if (stack.is(ModItems.FROST_METAL_HELMET.get())) {
          type = Type.HELMET;
-      } else if (stack.is((Item)ModItems.FROST_METAL_CHESTPLATE.get())) {
+      } else if (stack.is(ModItems.FROST_METAL_CHESTPLATE.get())) {
          type = Type.CHESTPLATE;
-      } else if (stack.is((Item)ModItems.FROST_METAL_LEGGINGS.get())) {
+      } else if (stack.is(ModItems.FROST_METAL_LEGGINGS.get())) {
          type = Type.LEGGINGS;
       } else {
-         if (!stack.is((Item)ModItems.FROST_METAL_BOOTS.get())) {
+         if (!stack.is(ModItems.FROST_METAL_BOOTS.get())) {
             return;
          }
 
@@ -119,9 +117,9 @@ public class TranscendiumSet {
    }
 
    private static void convertPiece(Player player, ItemStack stack, Type armorType) {
-      ItemEnchantments enchantments = (ItemEnchantments)stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+      ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
       if (!enchantments.isEmpty()) {
-         ItemEnchantments convertedEnchs = ((MeaninglessData)stack.getOrDefault((DataComponentType)ModComponents.MEANINGLESS_DATA.get(), MeaninglessData.EMPTY))
+         ItemEnchantments convertedEnchs = stack.getOrDefault(ModComponents.MEANINGLESS_DATA.get(), MeaninglessData.EMPTY)
             .convertedEnchantments();
          int newLevels = 0;
          Mutable convertedEnchsMut = new Mutable(convertedEnchs);
@@ -145,14 +143,14 @@ public class TranscendiumSet {
                totalLevels += convertedEnchsMut.getLevel(e);
             }
 
-            stack.set((DataComponentType)ModComponents.MEANINGLESS_DATA.get(), new MeaninglessData(totalLevels, convertedEnchsMut.toImmutable()));
-            float bonusArmor = (float)Math.round(Math.sqrt((double)totalLevels) * 1.5 + (double)totalLevels / 5.0);
+            stack.set(ModComponents.MEANINGLESS_DATA.get(), new MeaninglessData(totalLevels, convertedEnchsMut.toImmutable()));
+            float bonusArmor = (float)Math.round(Math.sqrt(totalLevels) * 1.5 + (double)totalLevels / 5.0);
             float bonusToughness = (float)totalLevels / 3.0F;
             Builder builder = ItemAttributeModifiers.builder();
             if (bonusArmor > 0.0F) {
                builder.add(
                   Attributes.ARMOR,
-                  new AttributeModifier(MEANINGLESS_ARMOR_ID, (double)bonusArmor, Operation.ADD_VALUE),
+                  new AttributeModifier(MEANINGLESS_ARMOR_ID, bonusArmor, Operation.ADD_VALUE),
                   EquipmentSlotGroup.bySlot(armorType.getSlot())
                );
             }
@@ -160,7 +158,7 @@ public class TranscendiumSet {
             if (bonusToughness > 0.0F) {
                builder.add(
                   Attributes.ARMOR_TOUGHNESS,
-                  new AttributeModifier(MEANINGLESS_TOUGHNESS_ID, (double)bonusToughness, Operation.ADD_VALUE),
+                  new AttributeModifier(MEANINGLESS_TOUGHNESS_ID, bonusToughness, Operation.ADD_VALUE),
                   EquipmentSlotGroup.bySlot(armorType.getSlot())
                );
             }
@@ -177,26 +175,26 @@ public class TranscendiumSet {
    }
 
    public static void applyAnvilCraftComponent(ItemStack stack) {
-      if (stack.is((Item)ModItems.JI_SWORD.get())
-         || stack.is((Item)ModItems.JI_PICKAXE.get())
-         || stack.is((Item)ModItems.JI_HELMET.get())
-         || stack.is((Item)ModItems.JI_CHESTPLATE.get())
-         || stack.is((Item)ModItems.JI_LEGGINGS.get())
-         || stack.is((Item)ModItems.JI_BOOTS.get())) {
+      if (stack.is(ModItems.JI_SWORD.get())
+         || stack.is(ModItems.JI_PICKAXE.get())
+         || stack.is(ModItems.JI_HELMET.get())
+         || stack.is(ModItems.JI_CHESTPLATE.get())
+         || stack.is(ModItems.JI_LEGGINGS.get())
+         || stack.is(ModItems.JI_BOOTS.get())) {
          AnvilCraftCompat.setFortune(stack);
       }
 
-      if (stack.is((Item)ModItems.EMBER_METAL_HELMET.get())
-         || stack.is((Item)ModItems.EMBER_METAL_CHESTPLATE.get())
-         || stack.is((Item)ModItems.EMBER_METAL_LEGGINGS.get())
-         || stack.is((Item)ModItems.EMBER_METAL_BOOTS.get())) {
+      if (stack.is(ModItems.EMBER_METAL_HELMET.get())
+         || stack.is(ModItems.EMBER_METAL_CHESTPLATE.get())
+         || stack.is(ModItems.EMBER_METAL_LEGGINGS.get())
+         || stack.is(ModItems.EMBER_METAL_BOOTS.get())) {
          AnvilCraftCompat.setReforging(stack);
       }
 
-      if (stack.is((Item)ModItems.TRANSCENDIUM_HELMET.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_CHESTPLATE.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_LEGGINGS.get())
-         || stack.is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+      if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())
+         || stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())
+         || stack.is(ModItems.TRANSCENDIUM_LEGGINGS.get())
+         || stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
          AnvilCraftCompat.setEternal(stack);
       }
    }

@@ -4,9 +4,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.flag.FeatureFlag;
 import net.minecraft.world.item.SmithingTemplateItem;
-import net.minecraft.world.item.Item.Properties;
 
 public class JiUpgradeTemplateItem extends SmithingTemplateItem {
    private static final ChatFormatting TITLE_FORMAT = ChatFormatting.GRAY;
@@ -32,8 +30,7 @@ public class JiUpgradeTemplateItem extends SmithingTemplateItem {
          BASE_SLOT_DESCRIPTION,
          ADDITIONS_SLOT_DESCRIPTION,
          List.of(EMPTY_SLOT_SWORD, EMPTY_SLOT_PICKAXE),
-         List.of(EMPTY_SLOT_INGOT),
-         new FeatureFlag[0]
+         List.of(EMPTY_SLOT_INGOT)
       );
    }
 

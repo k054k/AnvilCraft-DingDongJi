@@ -186,7 +186,7 @@ public final class AfterimageManager {
                         // while this keeps a freshly spawned afterimage on
                         // the player instead of one tick ahead of it.
                         Vec3 cur = player.getPosition(partialTick);
-                        Vec3 off = snap.vel.scale((double)age);
+                        Vec3 off = snap.vel.scale(age);
                         double rx = cur.x - off.x;
                         double ry = cur.y - off.y;
                         double rz = cur.z - off.z;
@@ -205,7 +205,7 @@ public final class AfterimageManager {
                // on top during translucent sorting — fixes "player outside armor"
                // layering inversion users saw after the 0.0.8→0.0.9 update.
                int skinAlpha = (int)(80.0F * lifeFactor);
-               int gearAlpha = (int)(150.0F * Math.pow((double)lifeFactor, 1.5));
+               int gearAlpha = (int)(150.0F * Math.pow(lifeFactor, 1.5));
                AfterimageManager.TintBufferSource tinted = new AfterimageManager.TintBufferSource(
                   immediate, e.player.getSkin().texture(), 170, 80, 255, skinAlpha, gearAlpha
                );

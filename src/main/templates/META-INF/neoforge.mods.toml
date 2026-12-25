@@ -16,11 +16,11 @@ Requires AnvilCraft as dependency.
 '''
 
 [[dependencies.${mod_id}]]
-    modId = "anvilcraft"
-    mandatory = true
-    versionRange = "[1.6,1.7)"
-    ordering = "NONE"
-    side = "BOTH"
+modId = "anvilcraft"
+type = "required"
+versionRange = "[1.6,1.7)"
+ordering = "AFTER"
+side = "BOTH"
 
 [[mixins]]
 config = "dingdongji.mixins.json"

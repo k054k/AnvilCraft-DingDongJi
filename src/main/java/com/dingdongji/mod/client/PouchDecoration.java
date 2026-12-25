@@ -1,8 +1,9 @@
 package com.dingdongji.mod.client;
 
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.item.ModComponents;
 import com.dingdongji.mod.item.component.PouchCapacityComponent;
-import com.mojang.logging.LogUtils;
+
 import java.lang.reflect.Field;
 import java.util.List;
 import net.minecraft.client.gui.Font;
@@ -11,7 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.client.ItemDecoratorHandler;
-import org.slf4j.Logger;
 
 /**
  * 带口袋组件的护腿：在物品图标右下角绘制口袋角标。
@@ -37,7 +37,6 @@ import org.slf4j.Logger;
  * </ul>
  */
 public class PouchDecoration implements IItemDecorator {
-   private static final Logger LOGGER = LogUtils.getLogger();
    public static final PouchDecoration INSTANCE = new PouchDecoration();
 
    private static final ResourceLocation SMALL_TEXTURE =
@@ -94,7 +93,7 @@ public class PouchDecoration implements IItemDecorator {
             }
          }
       } catch (ReflectiveOperationException e) {
-         LOGGER.warn("[DingDongJi][角标] 枚举装饰器失败，按默认绘制", e);
+         KryptonMod.LOGGER.warn("[角标] 枚举装饰器失败，按默认绘制", e);
       }
       return false;
    }

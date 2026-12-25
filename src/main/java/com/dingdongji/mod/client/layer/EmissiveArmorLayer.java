@@ -28,18 +28,18 @@ import net.neoforged.neoforge.client.ClientHooks;
 
 public class EmissiveArmorLayer<T extends LivingEntity> extends RenderLayer<T, HumanoidModel<T>> {
    private static final Set<Item> GLOW_ARMOR = Set.of(
-      (Item)ModItems.FROST_METAL_HELMET.get(),
-      (Item)ModItems.FROST_METAL_CHESTPLATE.get(),
-      (Item)ModItems.FROST_METAL_LEGGINGS.get(),
-      (Item)ModItems.FROST_METAL_BOOTS.get(),
-      (Item)ModItems.EMBER_METAL_HELMET.get(),
-      (Item)ModItems.EMBER_METAL_CHESTPLATE.get(),
-      (Item)ModItems.EMBER_METAL_LEGGINGS.get(),
-      (Item)ModItems.EMBER_METAL_BOOTS.get(),
-      (Item)ModItems.TRANSCENDIUM_HELMET.get(),
-      (Item)ModItems.TRANSCENDIUM_CHESTPLATE.get(),
-      (Item)ModItems.TRANSCENDIUM_LEGGINGS.get(),
-      (Item)ModItems.TRANSCENDIUM_BOOTS.get()
+       ModItems.FROST_METAL_HELMET.get(),
+       ModItems.FROST_METAL_CHESTPLATE.get(),
+       ModItems.FROST_METAL_LEGGINGS.get(),
+       ModItems.FROST_METAL_BOOTS.get(),
+       ModItems.EMBER_METAL_HELMET.get(),
+       ModItems.EMBER_METAL_CHESTPLATE.get(),
+       ModItems.EMBER_METAL_LEGGINGS.get(),
+       ModItems.EMBER_METAL_BOOTS.get(),
+       ModItems.TRANSCENDIUM_HELMET.get(),
+       ModItems.TRANSCENDIUM_CHESTPLATE.get(),
+       ModItems.TRANSCENDIUM_LEGGINGS.get(),
+       ModItems.TRANSCENDIUM_BOOTS.get()
    );
    private static final float BREATH_PERIOD = 40.0F;
    private final HumanoidModel<T> innerModel;
@@ -151,14 +151,13 @@ public class EmissiveArmorLayer<T extends LivingEntity> extends RenderLayer<T, H
    private void renderPiece(PoseStack pose, MultiBufferSource buffers, int packedLight, T entity, EquipmentSlot slot, float breathTicks, float partialTicks) {
       ItemStack stack = entity.getItemBySlot(slot);
       if (stack.getItem() instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == slot) {
-         Item item = armorItem;
-         boolean ddjGlow = GLOW_ARMOR.contains(item);
+          boolean ddjGlow = GLOW_ARMOR.contains(armorItem);
          // AnvilCraft's two spacesuit chestplates (purple ionocraft backpack and
          // orange-white weatherproof chestplate) carry the front+back diamond
          // badges modelled as extra body cubes. They share the same custom
          // HumanoidModel path, so the breathing overlay can be drawn exactly
          // like our own armor glow.
-         boolean anvilBadge = slot == EquipmentSlot.CHEST && item instanceof IonocraftBackpackItem;
+         boolean anvilBadge = slot == EquipmentSlot.CHEST && armorItem instanceof IonocraftBackpackItem;
          if (!ddjGlow && !anvilBadge) {
             return;
          }
@@ -170,11 +169,11 @@ public class EmissiveArmorLayer<T extends LivingEntity> extends RenderLayer<T, H
          // dark underlay and emissive overlay align with the worn shape.
          HumanoidModel<T> model = (HumanoidModel<T>)net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.of(stack)
             .getHumanoidArmorModel(entity, stack, slot, context);
-         ((HumanoidModel)this.getParentModel()).copyPropertiesTo(model);
+         this.getParentModel().copyPropertiesTo(model);
          setPartVisibility(model, slot);
-         BreathSet breathSet = anvilBadge ? null : breathSetOf(item);
-         int color = anvilBadge ? anvilBadgeColor(item, stack, entity, breathTicks) : breathColor(breathSet, breathTicks, partialTicks);
-         ArmorMaterial material = (ArmorMaterial)armorItem.getMaterial().value();
+         BreathSet breathSet = anvilBadge ? null : breathSetOf(armorItem);
+         int color = anvilBadge ? anvilBadgeColor(armorItem, stack, entity, breathTicks) : breathColor(breathSet, breathTicks, partialTicks);
+         ArmorMaterial material = armorItem.getMaterial().value();
 
          for (Layer layer : material.layers()) {
             ResourceLocation armorTexture = ClientHooks.getArmorTexture(entity, stack, layer, inner, slot);
@@ -197,7 +196,7 @@ public class EmissiveArmorLayer<T extends LivingEntity> extends RenderLayer<T, H
             VertexConsumer consumer = buffers.getBuffer(GlowArmorRenderType.glowArmor(glowTexture));
             // 飘升机背包离网时红带不发光：按环境光照渲染（贴图原色，夜间不亮）。
             // 在电网常亮、耐候离网呼吸仍用满亮度。
-            boolean ionocraftOffGrid = anvilBadge && !(item instanceof WeatherproofChestplateItem)
+            boolean ionocraftOffGrid = anvilBadge && !(armorItem instanceof WeatherproofChestplateItem)
                && !Boolean.TRUE.equals(entity.getData(ModDataAttachments.IN_POWER_GRID));
             int glowLight = ionocraftOffGrid ? packedLight : 15728880;
             // Vanilla eyes-layer recipe (spider / enderman): redraw the exact
@@ -256,7 +255,7 @@ public class EmissiveArmorLayer<T extends LivingEntity> extends RenderLayer<T, H
       }
    }
 
-   private static enum BreathSet {
+   private enum BreathSet {
       EMBER(255, 250, 180, 215, 129, 3, GlowPhaseTracker.Outline.EMBER),
       FROST(255, 255, 255, 183, 197, 207, GlowPhaseTracker.Outline.FROST),
       TRANS(255, 230, 255, 145, 25, 255, GlowPhaseTracker.Outline.TRANS);
@@ -264,7 +263,7 @@ public class EmissiveArmorLayer<T extends LivingEntity> extends RenderLayer<T, H
       private final int[] rgb = new int[6];
       private final GlowPhaseTracker.Outline outline;
 
-      private BreathSet(int rHi, int gHi, int bHi, int rLo, int gLo, int bLo, GlowPhaseTracker.Outline outline) {
+      BreathSet(int rHi, int gHi, int bHi, int rLo, int gLo, int bLo, GlowPhaseTracker.Outline outline) {
          this.rgb[0] = rHi;
          this.rgb[1] = gHi;
          this.rgb[2] = bHi;

@@ -39,8 +39,8 @@ public class HeavyGoldBeaconConversionBehavior implements IAnvilBehavior {
 
    @Override
    public boolean handle(Level level, BlockPos hitPos, BlockState hitState, float fallDistance, AnvilEvent.OnLand event) {
-      Block cursedHeavy = (Block) ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
-      Block enchantedHeavy = (Block) ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
+      Block cursedHeavy = ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
+      Block enchantedHeavy = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
       Block firstLayerBlock;
       if (isFullLayer(level, hitPos, 0, cursedHeavy)) {
          firstLayerBlock = cursedHeavy;
@@ -83,7 +83,7 @@ public class HeavyGoldBeaconConversionBehavior implements IAnvilBehavior {
             } else if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                com.dingdongji.mod.util.BeaconBaseHelper.convertToAnchored(serverLevel, hitPos);
             } else {
-               level.setBlockAndUpdate(hitPos, ((Block) ModBlocks.ANCHORED_BEACON.get()).defaultBlockState());
+               level.setBlockAndUpdate(hitPos, ModBlocks.ANCHORED_BEACON.get().defaultBlockState());
             }
             return true;
          }

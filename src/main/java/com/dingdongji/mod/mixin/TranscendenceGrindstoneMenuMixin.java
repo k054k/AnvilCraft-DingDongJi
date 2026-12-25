@@ -1,7 +1,6 @@
 package com.dingdongji.mod.mixin;
 
 import com.dingdongji.mod.item.ModItems;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.dubhe.anvilcraft.inventory.TranscendenceGrindstoneMenu;
 import net.minecraft.core.component.DataComponents;
@@ -17,8 +16,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.Iterator;
 
 /**
  * 超限合金砂轮对重质金块的扩展支持。
@@ -56,7 +53,7 @@ public abstract class TranscendenceGrindstoneMenuMixin {
       if (original) {
          return true;
       }
-      return stack.is((Item) ModItems.HEAVY_GOLD_BLOCK.get());
+      return stack.is(ModItems.HEAVY_GOLD_BLOCK.get());
    }
 
    /** 接管 createGoldResult：重质金块按 81 当量计算。 */
@@ -64,7 +61,7 @@ public abstract class TranscendenceGrindstoneMenuMixin {
    private void ddj$heavyGoldCreateResult(CallbackInfoReturnable<ItemStack> cir) {
       ItemStack tool = this.source.getItem(0);
       ItemStack material = this.modifier.getItem(0);
-      Item heavyGoldItem = (Item) ModItems.HEAVY_GOLD_BLOCK.get();
+      Item heavyGoldItem = ModItems.HEAVY_GOLD_BLOCK.get();
       if (material.getItem() != heavyGoldItem) {
          return;
       }
@@ -117,7 +114,7 @@ public abstract class TranscendenceGrindstoneMenuMixin {
    @Inject(method = "takeGoldResult", at = @At("HEAD"), cancellable = true)
    private void ddj$heavyGoldTakeResult(net.minecraft.world.entity.player.Player player, CallbackInfo ci) {
       ItemStack material = this.modifier.getItem(0);
-      Item heavyGoldItem = (Item) ModItems.HEAVY_GOLD_BLOCK.get();
+      Item heavyGoldItem = ModItems.HEAVY_GOLD_BLOCK.get();
       if (material.getItem() != heavyGoldItem) {
          return;
       }
@@ -128,7 +125,7 @@ public abstract class TranscendenceGrindstoneMenuMixin {
 
       // 服务端侧把产物（诅咒重质金块）放回玩家背包
       if (!player.level().isClientSide && this.usedGold > 0) {
-         Item cursedHeavy = (Item) ModItems.CURSED_HEAVY_GOLD_BLOCK.get();
+         Item cursedHeavy = ModItems.CURSED_HEAVY_GOLD_BLOCK.get();
          player.getInventory().placeItemBackInInventory(
             new ItemStack(cursedHeavy, this.usedGold)
          );

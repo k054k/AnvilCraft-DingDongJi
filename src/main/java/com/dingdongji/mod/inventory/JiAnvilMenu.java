@@ -138,7 +138,7 @@ public class JiAnvilMenu extends AnvilMenu {
          ItemStack inputLeftCopy = inputLeft.copy();
          Mutable enchantmentsOnLeft = new Mutable(EnchantmentHelper.getEnchantmentsForCrafting(inputLeftCopy));
          repairCost += (long)((Integer)inputLeft.getOrDefault(DataComponents.REPAIR_COST, 0)).intValue()
-            + (long)((Integer)inputRight.getOrDefault(DataComponents.REPAIR_COST, 0)).intValue();
+            + (long) inputRight.getOrDefault(DataComponents.REPAIR_COST, 0).intValue();
          this.repairItemCountCost = 0;
          boolean hasStoredEnchantmentsOnInput2 = false;
          if (!CommonHooks.onAnvilChange(this, inputLeft, inputRight, this.resultSlots, this.itemName(), repairCost, this.player)) {
@@ -153,7 +153,7 @@ public class JiAnvilMenu extends AnvilMenu {
                return;
             }
 
-            Component formattingText = (Component)inputRight.get(DataComponents.CUSTOM_NAME);
+            Component formattingText = inputRight.get(DataComponents.CUSTOM_NAME);
             if (formattingText == null) {
                this.resultSlots.setItem(0, ItemStack.EMPTY);
                this.costData().set(0);
@@ -211,16 +211,16 @@ public class JiAnvilMenu extends AnvilMenu {
                }
 
                ItemEnchantments enchantmentsOnRight = hasStoredEnchantmentsOnInput2
-                  ? (ItemEnchantments)inputRight.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY)
+                  ? inputRight.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY)
                   : EnchantmentHelper.getEnchantmentsForCrafting(inputRight);
                boolean flag2 = false;
                boolean flag3 = false;
 
                for (Entry<Holder<Enchantment>> entry : enchantmentsOnRight.entrySet()) {
-                  Holder<Enchantment> holder = (Holder<Enchantment>)entry.getKey();
+                  Holder<Enchantment> holder = entry.getKey();
                   int leftLevel = enchantmentsOnLeft.getLevel(holder);
                   int rightLevel = entry.getIntValue();
-                  Enchantment enchantment = (Enchantment)holder.value();
+                  Enchantment enchantment = holder.value();
                   boolean flag1 = inputLeftCopy.supportsEnchantment(holder);
                   if (this.player.getAbilities().instabuild) {
                      flag1 = true;
@@ -341,9 +341,9 @@ public class JiAnvilMenu extends AnvilMenu {
          }
 
          if (!inputLeftCopy.isEmpty()) {
-            int repairItemCountCostx = (Integer)inputLeftCopy.getOrDefault(DataComponents.REPAIR_COST, 0);
-            if (repairItemCountCostx < (Integer)inputRight.getOrDefault(DataComponents.REPAIR_COST, 0)) {
-               repairItemCountCostx = (Integer)inputRight.getOrDefault(DataComponents.REPAIR_COST, 0);
+            int repairItemCountCostx = inputLeftCopy.getOrDefault(DataComponents.REPAIR_COST, 0);
+            if (repairItemCountCostx < inputRight.getOrDefault(DataComponents.REPAIR_COST, 0)) {
+               repairItemCountCostx = inputRight.getOrDefault(DataComponents.REPAIR_COST, 0);
             }
 
             if (repairCostT != totalCost || repairCostT == 0) {

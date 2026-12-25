@@ -89,7 +89,7 @@ public class EmberSetAbility {
 
    public static void handleEmberBootsFirePath(Player player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      if (boots.is((Item)ModItems.EMBER_METAL_BOOTS.get())) {
+      if (boots.is(ModItems.EMBER_METAL_BOOTS.get())) {
          if (!player.level().isClientSide
             && SurfaceWalking.LAVA_WALKER_ENABLED.getOrDefault(player.getUUID(), false)) {
             Level level = player.level();
@@ -133,10 +133,10 @@ public class EmberSetAbility {
 
          for (ItemStack piece : emberPieces) {
             if ((
-                  piece.is((Item)ModItems.EMBER_METAL_HELMET.get())
-                     || piece.is((Item)ModItems.EMBER_METAL_CHESTPLATE.get())
-                     || piece.is((Item)ModItems.EMBER_METAL_LEGGINGS.get())
-                     || piece.is((Item)ModItems.EMBER_METAL_BOOTS.get())
+                  piece.is(ModItems.EMBER_METAL_HELMET.get())
+                     || piece.is(ModItems.EMBER_METAL_CHESTPLATE.get())
+                     || piece.is(ModItems.EMBER_METAL_LEGGINGS.get())
+                     || piece.is(ModItems.EMBER_METAL_BOOTS.get())
                )
                && piece.isDamaged()) {
                piece.setDamageValue(Math.max(0, piece.getDamageValue() - 1));

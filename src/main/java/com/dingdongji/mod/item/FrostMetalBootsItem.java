@@ -5,8 +5,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ArmorItem.Type;
-import net.minecraft.world.item.Item.Properties;
 import org.jetbrains.annotations.NotNull;
 
 public class FrostMetalBootsItem extends ArmorItem {

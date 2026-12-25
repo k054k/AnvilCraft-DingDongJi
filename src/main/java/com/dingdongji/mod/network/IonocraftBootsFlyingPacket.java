@@ -3,7 +3,6 @@ package com.dingdongji.mod.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.ResourceLocation;
 
 public record IonocraftBootsFlyingPacket(int playerId, int mode) implements CustomPacketPayload {

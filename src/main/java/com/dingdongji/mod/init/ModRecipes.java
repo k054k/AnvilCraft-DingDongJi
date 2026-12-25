@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  *   <li>{@code RecipeType.CRAFTING} + {@link PouchLeggingsRecipe}（口袋护腿配方）：
  *       复用原版配方类型，只注册 Serializer。</li>
  *   <li>{@code dingdongji:item_portal_conversion} + {@link ItemPortalConversionRecipe}
- *       （物品掉入传送门配方）：独立 RecipeType，用于末地门等传送位置转换幻灵套装。</li>
+ *       （物品掉入传送门的配方）：独立 RecipeType，用于末地门等传送位置转换幻灵套装。</li>
  * </ul>
  */
 public class ModRecipes {

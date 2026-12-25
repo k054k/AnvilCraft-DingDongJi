@@ -13,10 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -67,7 +65,7 @@ public class SpectralPhase {
 
    public static void togglePhaseVertical(ServerPlayer player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-      if (boots.is((Item)ModItems.SPECTRAL_BOOTS.get())) {
+      if (boots.is(ModItems.SPECTRAL_BOOTS.get())) {
          UUID uuid = player.getUUID();
          // 非幻影状态（替身未激活）时虚化键完全无响应：不弹标题、不切换状态
          if (!PhantomDecoyManager.isPhantomState(player)) {

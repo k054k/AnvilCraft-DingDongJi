@@ -134,12 +134,12 @@ public class JiSetAbility {
          if (!speed.onGround()
             && speed.getAbilities().flying
             && !speed.getAbilities().instabuild
-            && speed.getItemBySlot(EquipmentSlot.FEET).is((Item)ModItems.TRANSCENDIUM_BOOTS.get())) {
+            && speed.getItemBySlot(EquipmentSlot.FEET).is(ModItems.TRANSCENDIUM_BOOTS.get())) {
             var6 *= 5.0F;
             modified = true;
          }
 
-         if (speed.isEyeInFluid(FluidTags.WATER) && speed.getItemBySlot(EquipmentSlot.HEAD).is((Item)ModItems.TRANSCENDIUM_HELMET.get())) {
+         if (speed.isEyeInFluid(FluidTags.WATER) && speed.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.TRANSCENDIUM_HELMET.get())) {
             double submerged = speed.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
             if (submerged > 1.0E-5 && Math.abs(submerged - 1.0) > 1.0E-5) {
                var6 /= (float)submerged;
