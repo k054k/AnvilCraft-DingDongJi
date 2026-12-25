@@ -3,7 +3,8 @@
 build/
 
 # IDE
-.idea/
+.idea/**
+!/.idea/icon.svg
 *.iml
 *.ipr
 *.iws
