@@ -16,11 +16,6 @@ import net.minecraft.network.codec.StreamCodec;
  * 实际栏位数由铁砧工艺 PocketInventory.capacity() + DDJ 扩展 Mixin 联合决定。
  */
 public record PouchCapacityComponent(int capacity) {
-   public static final PouchCapacityComponent NONE = new PouchCapacityComponent(0);
-   public static final PouchCapacityComponent SMALL = new PouchCapacityComponent(6);
-   public static final PouchCapacityComponent BIG = new PouchCapacityComponent(12);
-   public static final PouchCapacityComponent SPACE_SUIT_BIG = new PouchCapacityComponent(24);
-
    public static final Codec<PouchCapacityComponent> CODEC =
       Codec.intRange(0, 24).xmap(PouchCapacityComponent::new, PouchCapacityComponent::capacity);
 

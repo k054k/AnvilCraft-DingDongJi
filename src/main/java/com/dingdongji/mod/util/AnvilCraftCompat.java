@@ -67,26 +67,24 @@ public class AnvilCraftCompat {
       return cachedReforging != null || cachedProvidence != null;
    }
 
-   public static void setReforging(ItemStack stack) {
-      if (cachedReforging != null && !stack.has(cachedReforging)) {
-         DataComponentType<Unit> type = (DataComponentType<Unit>)cachedReforging;
-         stack.set(type, Unit.INSTANCE);
-      }
-   }
+    @SuppressWarnings("unchecked")
+    private static <T> void applyIfAbsent(ItemStack stack, DataComponentType<?> type, T value) {
+        if (type != null && value != null && !stack.has(type)) {
+            stack.set((DataComponentType<T>) type, value);
+        }
+    }
 
-   public static void setEternal(ItemStack stack) {
-      if (cachedEternal != null && eternalInstance != null && !stack.has(cachedEternal)) {
-         DataComponentType<Object> type = (DataComponentType<Object>)cachedEternal;
-         stack.set(type, eternalInstance);
-      }
-   }
+    public static void setReforging(ItemStack stack) {
+        applyIfAbsent(stack, cachedReforging, Unit.INSTANCE);
+    }
 
-   public static void setFortune(ItemStack stack) {
-      if (cachedProvidence != null && providenceInstance != null && !stack.has(cachedProvidence)) {
-         DataComponentType<Object> type = (DataComponentType<Object>)cachedProvidence;
-         stack.set(type, providenceInstance);
-      }
-   }
+    public static void setEternal(ItemStack stack) {
+        applyIfAbsent(stack, cachedEternal, eternalInstance);
+    }
+
+    public static void setFortune(ItemStack stack) {
+        applyIfAbsent(stack, cachedProvidence, providenceInstance);
+    }
 
    /**
     * 玩家口袋栏容量的唯一计算点（双端共用）。

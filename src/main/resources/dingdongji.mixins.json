@@ -24,7 +24,6 @@
     "AtmosphereDragMixin",
     "BlockItemSelfPlaceMixin",
     "PocketMenuSlotsMixin",
-    "PocketSlotAccessMixin",
     "EntityMixin",
     "PlayerMixin",
     "PocketInventoryMixin",

@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -23,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * addPockets（12 槽），我方 priority=2000 构造完成后补 12 槽。
  * <p>
  * 关键教训（两次失败后定型）：addSlot 是<b>继承自 AbstractContainerMenu</b>
- * 的 protected 方法，手写空 refmap 环境下，无论 remap=true 还是 false，
+ * 的 protected 方法，手写空 remap 环境下，无论 remap=true 还是 false，
  * {@code @Shadow addSlot} 都报 "was not located in the target class"。
  * 因此彻底不用 @Shadow：
  * <ul>
@@ -34,9 +35,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *   <li>PocketSlot：铁砧类，反射构造器 (Player,int)。</li>
  * </ul>
  */
-@Mixin(InventoryMenu.class)
+@Mixin(targets = "dev.dubhe.anvilcraft.inventory.InventoryMenu", remap = false)
 public abstract class PocketMenuSlotsMixin {
+   @Unique
    private static Method ddj$addSlotMethod;
+   @Unique
    private static Field ddj$ownerField;
 
    @Inject(method = "<init>", at = @At("RETURN"))
@@ -66,8 +69,11 @@ public abstract class PocketMenuSlotsMixin {
                }
             }
          }
-         Player owner = (Player) ddj$ownerField.get(this);
-         Class<?> pocketSlotClass = Class.forName("dev.dubhe.anvilcraft.inventory.PocketSlot");
+          Player owner = null;
+          if (ddj$ownerField != null) {
+              owner = (Player) ddj$ownerField.get(this);
+          }
+          Class<?> pocketSlotClass = Class.forName("dev.dubhe.anvilcraft.inventory.PocketSlot");
          Constructor<?> pocketCtor = pocketSlotClass.getConstructor(Player.class, int.class);
          for (int i = 12; i < 24; i++) {
             Object pocketSlot = pocketCtor.newInstance(owner, i);
