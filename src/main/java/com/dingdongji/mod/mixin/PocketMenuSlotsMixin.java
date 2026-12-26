@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *   <li>PocketSlot：铁砧类，反射构造器 (Player,int)。</li>
  * </ul>
  */
-@Mixin(targets = "dev.dubhe.anvilcraft.inventory.InventoryMenu", remap = false)
+@Mixin(targets = "net.minecraft.world.inventory.InventoryMenu", priority = 1200)
 public abstract class PocketMenuSlotsMixin {
    @Unique
    private static Method ddj$addSlotMethod;

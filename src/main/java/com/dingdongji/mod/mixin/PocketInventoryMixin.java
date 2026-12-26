@@ -3,11 +3,14 @@ package com.dingdongji.mod.mixin;
 import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.util.AnvilCraftCompat;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.lang.reflect.Field;
 
 /**
  * 1.6.0 起 AnvilCraft 的 PocketInventory 已改为 MAX_SIZE = 32 的动态容量
@@ -30,15 +33,22 @@ public class PocketInventoryMixin {
       cir.setReturnValue(AnvilCraftCompat.getPocketCapacity(player));
    }
 
-    // 在此处让size至少为24
-   @ModifyArg(
-      method = "<init>()V",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/SimpleContainer;<init>(I)V"),
-      index = 0,
-      require = 1
-   )
-   private static int ddj$expandContainerSize(int original) {
-       KryptonMod.LOGGER.warn("[FUCK MY MOD]Cap is {}",original);
-       return Math.max(original, 24);
-   }
+   // TODO 这里治标不治本,等下再来修.
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void ddj$fixDiffRef(Player player, CallbackInfo ci) {
+        try {
+            Field f = this.getClass().getDeclaredField("wornLeggings");
+            f.setAccessible(true);
+            ItemStack worn = (ItemStack) f.get(this);
+            ItemStack equipped = player.getItemBySlot(
+                net.minecraft.world.entity.EquipmentSlot.LEGS);
+
+            if (worn != null && worn != equipped && ItemStack.matches(worn, equipped)) {
+                // 内容相同但引用不同 -> 提前把 wornLeggings 对齐，避免 tick 里的清空
+                f.set(this, equipped);
+                KryptonMod.LOGGER.warn("[口袋] 检测到护腿引用重建，已对齐 wornLeggings");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
 }
