@@ -33,7 +33,7 @@ jobs:
         uses: christian-draeger/read-properties@1.1.1
         with:
           path: gradle.properties
-          properties: 'mod_id mod_name java_version'
+          properties: 'mod_id mod_name mod_version minecraft_version java_version'
 
       - name: Read build number
         id: counter
@@ -90,11 +90,11 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
 
           files: |
-            build/libs/dingdongji-neoforge-${{ steps.version.outputs.version }}.jar
-            build/libs/dingdongji-neoforge-${{ steps.version.outputs.version }}-sources.jar
+            build/libs/dingdongji-neoforge-${{ steps.properties.outputs.minecraft_version }}-${{ steps.properties.outputs.mod_version }}+snapshot.${{ steps.counter.outputs.current }}.jar
+            build/libs/dingdongji-neoforge-${{ steps.properties.outputs.minecraft_version }}-${{ steps.properties.outputs.mod_version }}+snapshot.${{ steps.counter.outputs.current }}-sources.jar
 
       - name: build number ++
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.SNAPSHOT_PAT }} # 这个会在1月底失效，到时再换
         run: |
           gh variable set SNAPSHOT_COUNTER --body "${{ steps.counter.outputs.next }}" --repo "$GITHUB_REPOSITORY"
