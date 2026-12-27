@@ -5,8 +5,7 @@ on:
     branches:
       - snapshot
     paths:
-      - .github/release/**
-      - .github/workflows/**
+      - .github/workflows/snapshot.yml
       - src/**
       - gradle/**
       - build.gradle
@@ -14,6 +13,10 @@ on:
       - gradle.properties
       - settings.gradle
   workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
 
 jobs:
   build:
@@ -31,6 +34,16 @@ jobs:
         with:
           path: gradle.properties
           properties: 'mod_id mod_name java_version'
+
+      - name: Read build number
+        id: counter
+        env:
+          RAW: ${{ vars.SNAPSHOT_COUNTER }}
+        run: |
+          BUILD_NUMBER=$((10#${RAW:-1}))
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          echo "current=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "next=$((BUILD_NUMBER + 1))" >> "$GITHUB_OUTPUT"
 
       - name: Setup Java ${{ steps.properties.outputs.java_version }}
         uses: actions/setup-java@v3.6.0
@@ -60,7 +73,7 @@ jobs:
         uses: Kir-Antipov/mc-publish@v3.3
         continue-on-error: true
         with:
-          name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.version.outputs.version }}"
+          name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.version.outputs.version }} Snapshot.${{ steps.counter.outputs.current }}"
           version: ${{ steps.version.outputs.version }}
           game-versions: 1.21.1
           java: 21
@@ -73,9 +86,15 @@ jobs:
           modrinth-id: IbFXMaT2
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
 
-          curseforge-id: 986251
+          curseforge-id: 1600856
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
 
           files: |
             build/libs/dingdongji-neoforge-${{ steps.version.outputs.version }}.jar
             build/libs/dingdongji-neoforge-${{ steps.version.outputs.version }}-sources.jar
+
+      - name: build number ++
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh variable set SNAPSHOT_COUNTER --body "${{ steps.counter.outputs.next }}" --repo "$GITHUB_REPOSITORY"

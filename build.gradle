@@ -6,7 +6,7 @@ plugins {
 }
 
 String buildType
-String buildNumber = System.getenv("GITHUB_RUN_NUMBER")
+String buildNumber = System.getenv("BUILD_NUMBER") ?: System.getenv("GITHUB_RUN_NUMBER")
 String buildTypeEnv = System.getenv("BUILD_TYPE")
 if (buildTypeEnv == "pr") {
     buildType = 'pr'
