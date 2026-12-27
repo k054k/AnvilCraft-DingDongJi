@@ -1,0 +1,81 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - snapshot
+    paths:
+      - .github/release/**
+      - .github/workflows/**
+      - src/**
+      - gradle/**
+      - build.gradle
+      - dependencies.gradle
+      - gradle.properties
+      - settings.gradle
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TYPE: snapshot
+      VERSION_TYPE: alpha
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Read Properties
+        id: 'properties'
+        uses: christian-draeger/read-properties@1.1.1
+        with:
+          path: gradle.properties
+          properties: 'mod_id mod_name java_version'
+
+      - name: Setup Java ${{ steps.properties.outputs.java_version }}
+        uses: actions/setup-java@v3.6.0
+        with:
+          distribution: zulu
+          java-version: ${{ steps.properties.outputs.java_version }}
+
+      - name: make gradle wrapper executable
+        if: ${{ runner.os != 'Windows' }}
+        run: chmod +x ./gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4.3.1
+
+      - name: Build
+        run: |
+          ./gradlew build
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: anvilcraft-dingdongji
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      - name: publish mod
+        uses: Kir-Antipov/mc-publish@v3.3
+        continue-on-error: true
+        with:
+          name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.version.outputs.version }}"
+          version: ${{ steps.version.outputs.version }}
+          game-versions: 1.21.1
+          java: 21
+          # fail-mode: skip
+          changelog: 测试版本，仅供测试与评估使用。请勿用于正式存档或长期游玩，使用前请备份存档。Test version, for testing and evaluation purposes only. Do not use for official archiving or long-term play. Please backup your archive before use.
+          dependencies: |
+            anvil-lib(required){modrinth:nKAcAL9b}{curseforge:1484302}
+            anvilcraft(required){modrinth:vuISAWPc}{curseforge:986251}
+
+          modrinth-id: IbFXMaT2
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          curseforge-id: 986251
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+
+          files: |
+            build/libs/dingdongji-neoforge-${{ steps.version.outputs.version }}.jar
+            build/libs/dingdongji-neoforge-${{ steps.version.outputs.version }}-sources.jar

@@ -9,5 +9,5 @@ jar {
 }
 
 base {
-    archivesName = 'anvilcraft_dingdongji'
+    archivesName = "${project.name}-${libs.versions.minecraft.get()}"
 }

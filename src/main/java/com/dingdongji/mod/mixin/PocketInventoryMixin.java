@@ -33,7 +33,7 @@ public class PocketInventoryMixin {
       cir.setReturnValue(AnvilCraftCompat.getPocketCapacity(player));
    }
 
-   // TODO 这里治标不治本,等下再来修.
+   // TODO 这里治标不治本,等下再来修.有东西在重建护甲
     @Inject(method = "tick", at = @At("HEAD"))
     private void ddj$fixDiffRef(Player player, CallbackInfo ci) {
         try {
