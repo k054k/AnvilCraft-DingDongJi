@@ -75,8 +75,9 @@ jobs:
         with:
           name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.version.outputs.version }} Snapshot.${{ steps.counter.outputs.current }}"
           version: ${{ steps.version.outputs.version }}
-          game-versions: 1.21.1
-          java: 21
+          game-versions: ${{ steps.properties.outputs.minecraft_version }}
+          version-type: ${{ env.VERSION_TYPE }}
+          java: ${{ steps.properties.outputs.java_version }}
           # fail-mode: skip
           changelog: 测试版本，仅供测试与评估使用。请勿用于正式存档或长期游玩，使用前请备份存档。Test version, for testing and evaluation purposes only. Do not use for official archiving or long-term play. Please backup your archive before use.
           dependencies: |
