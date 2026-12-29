@@ -1,14 +1,12 @@
 package com.dingdongji.mod.mixin;
 
 import com.dingdongji.mod.KryptonMod;
-import com.dingdongji.mod.util.AnvilCraftCompat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.lang.reflect.Field;
 
@@ -26,14 +24,7 @@ import java.lang.reflect.Field;
  */
 @Mixin(targets = "dev.dubhe.anvilcraft.inventory.PocketInventory", remap = false)
 public class PocketInventoryMixin {
-
-    // 此处是扩展的容量,使用AnvilCraftCompat获得
-   @Inject(method = "capacity", at = @At("RETURN"), cancellable = true, require = 1)
-   private static void ddj$extendCapacity(Player player, CallbackInfoReturnable<Integer> cir) {
-      cir.setReturnValue(AnvilCraftCompat.getPocketCapacity(player));
-   }
-
-   // TODO 这里治标不治本,等下再来修.有东西在重建护甲
+   // TODO 这里治标不治本,等下再来修.有东西在重建护甲,我还没有找到是那里的雷霆弄的。
     @Inject(method = "tick", at = @At("HEAD"))
     private void ddj$fixDiffRef(Player player, CallbackInfo ci) {
         try {
@@ -49,6 +40,8 @@ public class PocketInventoryMixin {
                 KryptonMod.LOGGER.warn("[口袋] 检测到护腿引用重建，已对齐 wornLeggings");
             }
         } catch (Throwable ignored) {
+            // 如果你想知道这里有什么用，可以删掉这一段，我不知道为什么出现这个bug
+            // 如果你能找到原因那真的十分感谢
         }
     }
 }
