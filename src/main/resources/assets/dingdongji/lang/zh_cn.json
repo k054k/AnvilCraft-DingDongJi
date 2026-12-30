@@ -39,7 +39,7 @@
   "item.dingdongji.black_hole_sword": "黑洞剑",
   "item.dingdongji.white_hole_sword": "白洞剑",
   "item.dingdongji.create_template": "锻造模板",
-  "itemGroup.dingdongji": "铁砧工艺：叮咚叽",
+  "itemGroup.dingdongji.addon_items": "铁砧工艺：叮咚叽",
   "jei.category.dingdongji.item_portal_conversion": "物品掉入传送门",
   "jei.category.dingdongji.anchored_mob_transform": "铭化信标内的生物转化",
   "jei.category.dingdongji.time_anchor": "时定",

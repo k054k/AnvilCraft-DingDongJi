@@ -48,7 +48,7 @@
   "item.dingdongji.black_hole_sword": "Black Hole Sword",
   "item.dingdongji.white_hole_sword": "White Hole Sword",
   "item.dingdongji.create_template": "Create Template",
-  "itemGroup.dingdongji": "AnvilCraft: DingDongJi",
+  "itemGroup.dingdongji.addon_items": "AnvilCraft: DingDongJi",
   "key.categories.dingdongji": "DingDongJi",
   "key.dingdongji.ability_toggle": "Toggle Boots Ability",
   "key.dingdongji.glowing_vision_toggle": "Toggle Glowing Vision",

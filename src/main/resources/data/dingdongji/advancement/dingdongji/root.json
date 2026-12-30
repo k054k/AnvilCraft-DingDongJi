@@ -1,7 +1,18 @@
 {
   "criteria": {
     "join": {
-      "trigger": "minecraft:tick"
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "advancements": {
+              "anvilcraft:root": true
+            }
+          }
+        }
+      }
     }
   },
   "display": {

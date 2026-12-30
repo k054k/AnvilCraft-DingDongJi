@@ -6,6 +6,7 @@ import com.dingdongji.mod.event.ModEvents;
 import com.dingdongji.mod.event.ModRecipeHandler;
 import com.dingdongji.mod.event.ModifyDefaultComponentsHandler;
 import com.dingdongji.mod.event.PhantomDecoyManager;
+import com.dingdongji.mod.init.AddonItemGroups;
 import com.dingdongji.mod.init.ModEntities;
 import com.dingdongji.mod.init.ModParticles;
 import com.dingdongji.mod.init.ModRecipes;
@@ -13,8 +14,10 @@ import com.dingdongji.mod.item.ModArmorMaterials;
 import com.dingdongji.mod.item.ModComponents;
 import com.dingdongji.mod.item.ModItems;
 import com.dingdongji.mod.network.ModNetwork;
-import com.dingdongji.mod.tab.ModCreativeTab;
+import dev.anvilcraft.lib.v2.registrum.Registrum;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -29,6 +32,9 @@ public class KryptonMod {
    public static final String MOD_ID = "dingdongji";
    public static final String MOD_NAME = "DingDongJi";
    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
+    // n
+   public static final Registrum REGISTRATE = Registrum.create(MOD_ID)
+        .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
 
    public static ResourceLocation modLoc(String path) {
       return ResourceLocation.fromNamespaceAndPath("dingdongji", path);
@@ -45,7 +51,9 @@ public class KryptonMod {
       ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
       ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
       ModMenuTypes.MENUS.register(modEventBus);
-      ModCreativeTab.CREATIVE_MODE_TABS.register(modEventBus);
+      // new
+       AddonItemGroups.register(modEventBus);
+
       modEventBus.addListener(ModifyDefaultComponentsHandler::onModifyDefaultComponents);
       modEventBus.addListener(this::commonSetup);
       // 客户端注册全部由 client 包内 @EventBusSubscriber(Dist.CLIENT) 类自行订阅，
@@ -84,4 +92,8 @@ public class KryptonMod {
       event.enqueueWork(com.dingdongji.mod.anvil.HeavyGoldBeaconConversionBehavior::register);
       event.enqueueWork(com.dingdongji.mod.anvil.SupercooledTranscendiumBehavior::register);
    }
+    // n
+    public static ResourceLocation of(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
 }
