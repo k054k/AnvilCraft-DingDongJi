@@ -1,6 +1,7 @@
 package com.dingdongji.mod;
 
 import com.dingdongji.mod.block.ModBlocks;
+import com.dingdongji.mod.config.KryptonClientConfig;
 import com.dingdongji.mod.data.JiDatagen;
 import com.dingdongji.mod.event.ModArmorSetHandler;
 import com.dingdongji.mod.event.ModEvents;
@@ -15,6 +16,8 @@ import com.dingdongji.mod.item.ModArmorMaterials;
 import com.dingdongji.mod.item.ModComponents;
 import com.dingdongji.mod.item.ModItems;
 import com.dingdongji.mod.network.ModNetwork;
+import dev.anvilcraft.lib.v2.config.ConfigManager;
+import dev.anvilcraft.lib.v2.integration.IntegrationHook;
 import dev.anvilcraft.lib.v2.registrum.Registrum;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -23,7 +26,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,13 +38,9 @@ public class KryptonMod {
     // n
    public static final Registrum REGISTRUM = Registrum.create(MOD_ID)
         .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
-
-   public static ResourceLocation modLoc(String path) {
-      return ResourceLocation.fromNamespaceAndPath("dingdongji", path);
-   }
+   public static final KryptonClientConfig CLIENT_CONFIG = ConfigManager.register(KryptonMod.MOD_ID, KryptonClientConfig::new);
 
    public KryptonMod(IEventBus modEventBus, ModContainer container) {
-      container.registerConfig(ModConfig.Type.CLIENT, ModClientConfig.SPEC);
       ModBlocks.BLOCKS.register(modEventBus);
       ModParticles.PARTICLES.register(modEventBus);
       ModEntities.ENTITY_TYPES.register(modEventBus);
@@ -82,6 +80,10 @@ public class KryptonMod {
       gameBus.addListener(com.dingdongji.mod.event.ModEvents::onBeamLockedBlockUse);
       gameBus.addListener(com.dingdongji.mod.event.ModEvents::onServerTick);
       gameBus.addListener(com.dingdongji.mod.event.ModEvents::onServerStopping);
+
+      // n
+       IntegrationHook.setModEventBus(modEventBus);
+       IntegrationHook.setModContainer(container);
    }
 
    private void commonSetup(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) {

@@ -1,6 +1,6 @@
 package com.dingdongji.mod.client.layer;
 
-import com.dingdongji.mod.ModClientConfig;
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.client.AfterimageManager;
 import com.dingdongji.mod.client.GlowPhaseTracker;
 import com.dingdongji.mod.item.ModItems;
@@ -134,7 +134,7 @@ public class EmissiveArmorLayer<T extends LivingEntity> extends RenderLayer<T, H
       float netHeadYaw,
       float headPitch
    ) {
-      if (!ModClientConfig.glowBandEnabled()) {
+      if (!KryptonMod.CLIENT_CONFIG.glowBand) {
          return;
       }
 

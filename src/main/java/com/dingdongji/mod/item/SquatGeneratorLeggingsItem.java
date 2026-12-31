@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
  * 蹲起式发电器护腿：纯工具定位，覆写贴图路径以绕过 vanilla layer_1/layer_2 命名。
  */
 public class SquatGeneratorLeggingsItem extends ArmorItem {
-   private static final ResourceLocation TEXTURE = KryptonMod.modLoc("textures/entity/equipment/squat_generator.png");
+   private static final ResourceLocation TEXTURE = KryptonMod.of("textures/entity/equipment/squat_generator.png");
 
    public SquatGeneratorLeggingsItem(Holder<ArmorMaterial> material, Type type, Properties properties) {
       super(material, type, properties);

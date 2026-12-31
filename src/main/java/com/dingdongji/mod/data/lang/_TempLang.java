@@ -56,13 +56,6 @@ public class _TempLang {
         provider.add("key.dingdongji.glowing_vision_toggle", "Toggle Glowing Vision");
         provider.add("key.dingdongji.neutron_barrier_toggle", "Toggle Neutron Field");
         provider.add("key.dingdongji.full_set_toggle", "Full Set Toggle");
-        
-        // config
-        provider.add("dingdongji.configuration.glowBandEnabled", "Armor Glow Band & Breathing Light");
-        provider.add("dingdongji.configuration.glowBandEnabled.tooltip", "The glowing band overlay on the metal armor sets. Turn this off if the band renders black or invisible on your GPU.");
-        provider.add("dingdongji.configuration.createTemplatePinEnabled", "Pin Create Template in Smithing Tables");
-        provider.add("dingdongji.configuration.createTemplatePinEnabled.tooltip", "When enabled, the create template (and its mode variants) is pinned to the first slot of the template catalog in the Royal/Ember/Frost/Transcendence smithing tables. Turn off to keep it at its natural position.");
-        provider.add("dingdongji.configuration.flightAfterimageEnabled", "Over-Speed Flight Afterimage");
-        provider.add("dingdongji.configuration.flightAfterimageEnabled.tooltip", "When enabled, players flying over-speed in Transcendium Boots leave a purple afterimage trail.");
+
     }
 }

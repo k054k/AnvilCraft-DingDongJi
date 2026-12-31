@@ -17,7 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
  * 只显示 body/两条腿，head/hat/双臂留空占位（HumanoidModel 构造必须）。
  */
 public class SquatGeneratorModel extends HumanoidModel<LivingEntity> {
-   public static final ModelLayerLocation LAYER = new ModelLayerLocation(KryptonMod.modLoc("squat_generator"), "main");
+   public static final ModelLayerLocation LAYER = new ModelLayerLocation(KryptonMod.of("squat_generator"), "main");
 
    public SquatGeneratorModel(ModelPart root) {
       super(root);

@@ -1,6 +1,6 @@
 package com.dingdongji.mod.util;
 
-import com.dingdongji.mod.ModClientConfig;
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.item.ModItems;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -77,7 +77,7 @@ public final class CreateTemplatePinOrder {
          NATURAL_SNAPSHOTS.put(menu, natural);
       }
 
-      if (ModClientConfig.createTemplatePinEnabled()) {
+      if (KryptonMod.CLIENT_CONFIG.createTemplatePin) {
          applyPinned(menu, natural);
       }
    }
@@ -88,7 +88,7 @@ public final class CreateTemplatePinOrder {
          return;
       }
 
-      boolean pin = ModClientConfig.createTemplatePinEnabled();
+      boolean pin = KryptonMod.CLIENT_CONFIG.createTemplatePin;
       if (!initialized) {
          initialized = true;
          lastPin = pin;

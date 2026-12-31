@@ -28,7 +28,7 @@ public class ModArmorMaterials {
                  map.put(Type.CHESTPLATE, 6);
                  map.put(Type.LEGGINGS, 5);
                  map.put(Type.BOOTS, 2);
-              }), 10, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.JI_INGOT.get()), List.of(new Layer(KryptonMod.modLoc("ji"))), 0.0F, 0.0F)
+              }), 10, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.JI_INGOT.get()), List.of(new Layer(KryptonMod.of("ji"))), 0.0F, 0.0F)
    );
    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ROYAL_STEEL = ARMOR_MATERIALS.register(
       "royal_steel", () -> new ArmorMaterial(
@@ -37,7 +37,7 @@ public class ModArmorMaterials {
                  map.put(Type.CHESTPLATE, 8);
                  map.put(Type.LEGGINGS, 6);
                  map.put(Type.BOOTS, 3);
-              }), 10, SoundEvents.ARMOR_EQUIP_DIAMOND, () -> anvilCraftItem("royal_steel_ingot"), List.of(new Layer(KryptonMod.modLoc("royal_steel"))), 2.0F, 0.0F)
+              }), 10, SoundEvents.ARMOR_EQUIP_DIAMOND, () -> anvilCraftItem("royal_steel_ingot"), List.of(new Layer(KryptonMod.of("royal_steel"))), 2.0F, 0.0F)
    );
    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> EMBER_METAL = ARMOR_MATERIALS.register(
       "ember_metal", () -> new ArmorMaterial(
@@ -46,7 +46,7 @@ public class ModArmorMaterials {
                  map.put(Type.CHESTPLATE, 8);
                  map.put(Type.LEGGINGS, 6);
                  map.put(Type.BOOTS, 3);
-              }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("ember_metal_ingot"), List.of(new Layer(KryptonMod.modLoc("ember_metal"))), 3.0F, 0.1F)
+              }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("ember_metal_ingot"), List.of(new Layer(KryptonMod.of("ember_metal"))), 3.0F, 0.1F)
    );
    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> FROST_METAL = ARMOR_MATERIALS.register(
       "frost_metal", () -> new ArmorMaterial(
@@ -55,7 +55,7 @@ public class ModArmorMaterials {
                  map.put(Type.CHESTPLATE, 8);
                  map.put(Type.LEGGINGS, 6);
                  map.put(Type.BOOTS, 3);
-              }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("frost_metal_ingot"), List.of(new Layer(KryptonMod.modLoc("frost_metal"))), 3.0F, 0.1F)
+              }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("frost_metal_ingot"), List.of(new Layer(KryptonMod.of("frost_metal"))), 3.0F, 0.1F)
    );
    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> TRANSCENDIUM = ARMOR_MATERIALS.register(
       "transcendium",
@@ -65,7 +65,7 @@ public class ModArmorMaterials {
                 map.put(Type.CHESTPLATE, 10);
                 map.put(Type.LEGGINGS, 8);
                 map.put(Type.BOOTS, 5);
-             }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("transcendium_ingot"), List.of(new Layer(KryptonMod.modLoc("transcendium"))), 5.0F, 0.25F)
+             }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("transcendium_ingot"), List.of(new Layer(KryptonMod.of("transcendium"))), 5.0F, 0.25F)
    );
    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SPECTRAL = ARMOR_MATERIALS.register(
       "spectral", () -> new ArmorMaterial(
@@ -74,7 +74,7 @@ public class ModArmorMaterials {
                  map.put(Type.CHESTPLATE, 0);
                  map.put(Type.LEGGINGS, 0);
                  map.put(Type.BOOTS, 0);
-              }), 15, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(Items.IRON_INGOT), List.of(new Layer(KryptonMod.modLoc("spectral"))), 0.0F, 0.0F)
+              }), 15, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(Items.IRON_INGOT), List.of(new Layer(KryptonMod.of("spectral"))), 0.0F, 0.0F)
    );
    // 蹲起式发电器：工具定位，仅 2 点护甲（1 格盔甲图标）；ArmorItem 构造仍需材质占位。
    // 穿戴贴图走自定义模型（SquatGeneratorModel），材质层贴图不使用。
@@ -85,7 +85,7 @@ public class ModArmorMaterials {
                  map.put(Type.CHESTPLATE, 0);
                  map.put(Type.LEGGINGS, 2);
                  map.put(Type.BOOTS, 0);
-              }), 0, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY, List.of(new Layer(KryptonMod.modLoc("squat_generator"))), 0.0F, 0.0F)
+              }), 0, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY, List.of(new Layer(KryptonMod.of("squat_generator"))), 0.0F, 0.0F)
    );
    public static Holder<ArmorMaterial> holder(DeferredHolder<ArmorMaterial, ArmorMaterial> deferred) {
       return BuiltInRegistries.ARMOR_MATERIAL.getHolderOrThrow(deferred.getKey());

@@ -1,6 +1,6 @@
 package com.dingdongji.mod.client;
 
-import com.dingdongji.mod.ModClientConfig;
+import com.dingdongji.mod.KryptonMod;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -118,7 +118,7 @@ public final class AfterimageManager {
          // Client config gate: when the afterimage is disabled, drop every
          // captured snapshot so the trail disappears on the next frame and no
          // capture/render work is done at all (FPS saver on low-end machines).
-         if (!ModClientConfig.flightAfterimageEnabled()) {
+         if (!KryptonMod.CLIENT_CONFIG.flightAfterImage) {
             if (!SNAPSHOTS.isEmpty()) {
                SNAPSHOTS.clear();
             }
