@@ -9,7 +9,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import static com.dingdongji.mod.KryptonMod.REGISTRATE;
+import static com.dingdongji.mod.KryptonMod.REGISTRUM;
 
 public class AddonItemGroups {
     public static final DeferredRegister<CreativeModeTab> DEFERRED_REGISTER
@@ -21,7 +21,7 @@ public class AddonItemGroups {
         () -> CreativeModeTab.builder()
             .icon(ModBlocks.JI_ANVIL::toStack)
             .displayItems(AddonItemTabContents::addItems)
-            .title(REGISTRATE.addLang("itemGroup", KryptonMod.of("addon_items"), "AnvilCraft: DingDongJi"))
+            .title(REGISTRUM.addLang("itemGroup", KryptonMod.of("addon_items"), "AnvilCraft: DingDongJi"))
             .withTabsBefore(ModItemGroups.ANVILCRAFT_BUILDING_BLOCKS.getId(), ModItemGroups.ANVILCRAFT_ITEMS.getId())
             .build()
     );

@@ -1,6 +1,7 @@
 package com.dingdongji.mod;
 
 import com.dingdongji.mod.block.ModBlocks;
+import com.dingdongji.mod.data.JiDatagen;
 import com.dingdongji.mod.event.ModArmorSetHandler;
 import com.dingdongji.mod.event.ModEvents;
 import com.dingdongji.mod.event.ModRecipeHandler;
@@ -33,7 +34,7 @@ public class KryptonMod {
    public static final String MOD_NAME = "DingDongJi";
    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
     // n
-   public static final Registrum REGISTRATE = Registrum.create(MOD_ID)
+   public static final Registrum REGISTRUM = Registrum.create(MOD_ID)
         .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
 
    public static ResourceLocation modLoc(String path) {
@@ -53,6 +54,8 @@ public class KryptonMod {
       ModMenuTypes.MENUS.register(modEventBus);
       // new
        AddonItemGroups.register(modEventBus);
+       // dateGen
+       JiDatagen.init();
 
       modEventBus.addListener(ModifyDefaultComponentsHandler::onModifyDefaultComponents);
       modEventBus.addListener(this::commonSetup);
