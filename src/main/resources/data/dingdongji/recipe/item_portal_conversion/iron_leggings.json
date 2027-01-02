@@ -1,11 +1,9 @@
 {
-  "type": "dingdongji:item_portal_conversion",
-  "input": {
-    "item": "minecraft:iron_leggings"
-  },
-  "portal": "minecraft:end_portal",
-  "result": {
-    "id": "dingdongji:spectral_leggings",
-    "chance": 0.03
-  }
+    "type":  "dingdongji:item_portal_conversion",
+    "input":  "minecraft:iron_leggings",
+    "portal":  "minecraft:end_portal",
+    "result":  {
+                   "id":  "dingdongji:spectral_leggings",
+                   "chance":  0.03
+               }
 }

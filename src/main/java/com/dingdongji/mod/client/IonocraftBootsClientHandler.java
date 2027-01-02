@@ -65,7 +65,7 @@ public class IonocraftBootsClientHandler {
                         ? (isWearingTranscendiumBoots(player) && player.getAbilities().flying ? Math.max(1, getSyncedMode(player.getId())) : 0)
                         : getSyncedMode(player.getId());
                      if (mode != 0) {
-                        spawnBootsParticles(level, player, level.random);
+                        spawnBootsParticles(level, player, level.getRandom());
                      }
                   }
                }
@@ -131,9 +131,9 @@ public class IonocraftBootsClientHandler {
          double worldX = player.getX() + f[0] * cosYaw - f[1] * sinYaw;
          double worldZ = player.getZ() + f[0] * sinYaw + f[1] * cosYaw;
          double worldY = footY + f[2];
-         level.addParticle(
-             ModParticles.IONOCRAFT_BOOTS_EXHAUST.get(),
-            true,
+         level.addAlwaysVisibleParticle(
+            ModParticles.IONOCRAFT_BOOTS_EXHAUST.get(),
+            false,
             worldX + random.nextGaussian() * 0.02,
             worldY + random.nextGaussian() * 0.02,
             worldZ + random.nextGaussian() * 0.02,

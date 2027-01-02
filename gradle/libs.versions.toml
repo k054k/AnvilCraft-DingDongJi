@@ -1,26 +1,28 @@
 [versions]
-minecraft = "1.21.1"
-neoForge = "21.1.268"
+minecraft = "26.1.2"
+neoForge = "26.1.2.132"
 
-anvillib = "2.0.1+snapshot.703"
-ageratum = "1.0.0"
-anvilcraft = "1.6.0"
+anvillib = "2.0.1+snapshot.828"
+ageratum = "1.0.1+build.230"
+anvilcraft = "1.6.1+build.3417"
 
-jei = "19.70.0.469"
-jade = "15.10.5+neoforge"
+jei = "29.54.0.123"
+mezzConfig = "0.7.1"
+jade = "26.1.12+neoforge"
 
-modDevGradle = "2.0.142"
+modDevGradle = "2.0.147"
 
 [libraries]
-anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-1.21.1", version.ref = "anvillib" }
-anvillib-moveableEntityBlock = { group = "dev.anvilcraft.lib", name = "anvillib-moveable-entity-block-neoforge-1.21.1", version.ref = "anvillib" }
-anvillib = { group = "dev.anvilcraft.lib", name = "anvillib-neoforge-1.21.1", version.ref = "anvillib" }
-ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-1.21.1", version.ref = "ageratum" }
-anvilcraft = { group = "dev.dubhe", name = "anvilcraft-neoforge-1.21.1", version.ref = "anvilcraft" }
+anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-26.1", version.ref = "anvillib" }
+anvillib-moveableEntityBlock = { group = "dev.anvilcraft.lib", name = "anvillib-moveable-entity-block-neoforge-26.1", version.ref = "anvillib" }
+anvillib = { group = "dev.anvilcraft.lib", name = "anvillib-neoforge-26.1", version.ref = "anvillib" }
+ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-26.1.2", version.ref = "ageratum" }
+anvilcraft = { group = "dev.dubhe", name = "anvilcraft-neoforge-26.1.2", version.ref = "anvilcraft" }
 
-jei-common-api = { group = "mezz.jei", name = "jei-1.21.1-common-api", version.ref = "jei" }
-jei-neoforge-api = { group = "mezz.jei", name = "jei-1.21.1-neoforge-api", version.ref = "jei" }
-jei-neoforge = { group = "mezz.jei", name = "jei-1.21.1-neoforge", version.ref = "jei" }
+jei-common-api = { group = "mezz.jei", name = "jei-26.1.2-common-api", version.ref = "jei" }
+jei-neoforge-api = { group = "mezz.jei", name = "jei-26.1.2-neoforge-api", version.ref = "jei" }
+jei-neoforge = { group = "mezz.jei", name = "jei-26.1.2-neoforge", version.ref = "jei" }
+mezz-config = { group = "net.mezzdev.config", name = "mezz_config-26.1.2-neoforge", version.ref = "mezzConfig" }
 jade = { group = "maven.modrinth", name = "jade", version.ref = "jade" }
 
 [plugins]

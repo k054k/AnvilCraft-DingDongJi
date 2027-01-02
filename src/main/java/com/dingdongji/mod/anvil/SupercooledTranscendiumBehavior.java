@@ -6,7 +6,8 @@ import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +31,7 @@ import net.minecraft.world.phys.AABB;
 public class SupercooledTranscendiumBehavior implements IAnvilBehavior {
 
    @Override
-   public boolean handle(Level level, BlockPos hitPos, BlockState hitState, float fallDistance, AnvilEvent.OnLand event) {
+   public boolean handle(ServerLevel level, BlockPos hitPos, BlockState hitState, double fallDistance, AnvilEvent.OnLand event) {
       if (!hitState.is(ModBlocks.SUPERCOOLED_FROST_METAL_BLOCK.get())) {
          return false;
       }
@@ -78,11 +79,11 @@ public class SupercooledTranscendiumBehavior implements IAnvilBehavior {
    }
 
    private static Item acItem(String path) {
-      return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", path));
+      return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", path));
    }
 
    private static Block acBlock(String path) {
-      return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", path));
+      return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("anvilcraft", path));
    }
 
    /** 在 commonSetup 中调用（注册表冻结后）。 */

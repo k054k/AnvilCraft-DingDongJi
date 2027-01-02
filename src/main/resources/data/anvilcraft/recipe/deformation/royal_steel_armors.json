@@ -1,9 +1,17 @@
-﻿{
+{
     "inputs":  [
-                   "dingdongji:royal_steel_helmet",
-                   "dingdongji:royal_steel_chestplate",
-                   "dingdongji:royal_steel_leggings",
-                   "dingdongji:royal_steel_boots"
+                   {
+                       "id":  "dingdongji:royal_steel_helmet"
+                   },
+                   {
+                       "id":  "dingdongji:royal_steel_chestplate"
+                   },
+                   {
+                       "id":  "dingdongji:royal_steel_leggings"
+                   },
+                   {
+                       "id":  "dingdongji:royal_steel_boots"
+                   }
                ],
     "material":  {
                      "cost":  2,

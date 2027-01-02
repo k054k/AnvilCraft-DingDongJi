@@ -4,7 +4,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 蹲起式发电器：客户端蹲下状态上报。
@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
  * 故由客户端本地检测并在状态变化时上报，生存模式下作冗余。
  */
 public record SquatCrouchPacket(boolean crouching) implements CustomPacketPayload {
-   public static final Type<SquatCrouchPacket> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("dingdongji", "squat_crouch"));
+   public static final Type<SquatCrouchPacket> TYPE = new Type(Identifier.fromNamespaceAndPath("dingdongji", "squat_crouch"));
    public static final StreamCodec<FriendlyByteBuf, SquatCrouchPacket> STREAM_CODEC = StreamCodec.composite(
       ByteBufCodecs.BOOL, SquatCrouchPacket::crouching, SquatCrouchPacket::new
    );

@@ -4,9 +4,8 @@
       "trigger": "minecraft:tick",
       "conditions": {
         "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
+          "type_specific": {
+            "type": "minecraft:player",
             "advancements": {
               "anvilcraft:root": true
             }
@@ -16,7 +15,7 @@
     }
   },
   "display": {
-    "background": "minecraft:textures/block/gold_block.png",
+    "background": "minecraft:block/gold_block",
     "description": {
       "translate": "advancements.dingdongji.root.description"
     },

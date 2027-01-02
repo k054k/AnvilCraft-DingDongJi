@@ -40,16 +40,16 @@ public class NeutronBarrier {
          NEUTRON_BARRIER_ENABLED.put(uuid, state);
          switch (state) {
             case 0:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "关闭屏蔽", ChatFormatting.BLUE), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "关闭屏蔽", ChatFormatting.BLUE));
                break;
             case 1:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "屏蔽敌对生物", ChatFormatting.GREEN), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "屏蔽敌对生物", ChatFormatting.GREEN));
                break;
             case 2:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "屏蔽弹射物", ChatFormatting.AQUA), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "屏蔽弹射物", ChatFormatting.AQUA));
                break;
             case 3:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "全部屏蔽", ChatFormatting.LIGHT_PURPLE), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "全部屏蔽", ChatFormatting.LIGHT_PURPLE));
          }
 
          ModArmorSetHandler.saveToggleStates(player);
@@ -169,6 +169,6 @@ public class NeutronBarrier {
    }
 
    public static void load(CompoundTag data, UUID uuid) {
-      NEUTRON_BARRIER_ENABLED.put(uuid, data.getInt("dingdongji:neutron_barrier"));
+      NEUTRON_BARRIER_ENABLED.put(uuid, data.getIntOr("dingdongji:neutron_barrier", 0));
    }
 }

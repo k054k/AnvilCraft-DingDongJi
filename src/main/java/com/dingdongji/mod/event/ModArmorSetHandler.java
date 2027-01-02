@@ -84,7 +84,7 @@ public class ModArmorSetHandler {
       // 幻灵虚化垂直控制必须双端执行：客户端负责手感（跳 0.2/潜 -0.15/悬停），
       // 服务端负责潜行下潜；曾因被误收进服务端分支导致跳跃/悬停失效。
       SpectralPhase.handleSpectralPhase(player);
-      if (!player.level().isClientSide) {
+      if (!player.level().isClientSide()) {
          JiSetAbility.handleJiSet(player);
          ComfortableAbility.handleComfortable(player);
          RoyalSetAbility.handleRoyalSet(player);
@@ -225,24 +225,24 @@ public class ModArmorSetHandler {
       if (stack.is(ModItems.ROYAL_STEEL_BOOTS.get())) {
          boolean enabled = state == 1;
          ComfortableAbility.COMFORTABLE_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("舒适", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("舒适", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          saveToggleStates(player);
       } else if (stack.is(ModItems.EMBER_METAL_BOOTS.get())) {
          boolean enabled = state == 1;
          SurfaceWalking.LAVA_WALKER_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("蹈火", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("蹈火", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          saveToggleStates(player);
          syncAbilityState(player);
       } else if (stack.is(ModItems.FROST_METAL_BOOTS.get())) {
          boolean enabled = state == 1;
          SurfaceWalking.FROST_SLIDE_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("凌霜", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("凌霜", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          saveToggleStates(player);
          syncAbilityState(player);
       } else if (stack.is(ModItems.SPECTRAL_BOOTS.get())) {
          boolean enabled = state == 1;
          SpectralPhase.SPECTRAL_PHASE_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("虚化", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("虚化", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          saveToggleStates(player);
          syncAbilityState(player);
       } else if (stack.is(ModItems.TRANSCENDIUM_BOOTS.get())) {
@@ -250,14 +250,14 @@ public class ModArmorSetHandler {
          // 每 tick 按模式应用，手持设置无需触碰 abilities。
          int mode = state == 2 ? 2 : 1;
          IonocraftBoots.IONOCRAFT_FLIGHT_MODE.put(uuid, mode);
-         player.displayClientMessage(ArmorSets.actionMessage("蹈虚", mode == 2 ? "开" : "关", mode == 2 ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("蹈虚", mode == 2 ? "开" : "关", mode == 2 ? ChatFormatting.GREEN : ChatFormatting.RED));
          saveToggleStates(player);
       } else if (stack.is(ModItems.TRANSCENDIUM_HELMET.get())) {
          int mode = Math.min(Math.max(state, 0), 5);
          HELMET_MODE.put(uuid, mode);
          GlowingVision.GLOWING_VISION_ENABLED.put(uuid, mode == 0 || mode == 4);
          String[] names = new String[]{"高亮开", "高亮关", "夜视开", "夜视关", "全开", "全关"};
-         player.displayClientMessage(ArmorSets.actionMessage("适应", names[mode], HELMET_MODE_COLORS[mode]), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("适应", names[mode], HELMET_MODE_COLORS[mode]));
          saveToggleStates(player);
          syncAbilityState(player);
       } else if (stack.is(ModItems.TRANSCENDIUM_CHESTPLATE.get())) {
@@ -265,16 +265,16 @@ public class ModArmorSetHandler {
          NeutronBarrier.NEUTRON_BARRIER_ENABLED.put(uuid, barrierState);
          switch (barrierState) {
             case 0:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "关闭屏蔽", ChatFormatting.BLUE), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "关闭屏蔽", ChatFormatting.BLUE));
                break;
             case 1:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "屏蔽敌对生物", ChatFormatting.GREEN), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "屏蔽敌对生物", ChatFormatting.GREEN));
                break;
             case 2:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "屏蔽弹射物", ChatFormatting.AQUA), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "屏蔽弹射物", ChatFormatting.AQUA));
                break;
             case 3:
-               player.displayClientMessage(ArmorSets.actionMessage("中子力场", "全部屏蔽", ChatFormatting.LIGHT_PURPLE), true);
+               player.sendOverlayMessage(ArmorSets.actionMessage("中子力场", "全部屏蔽", ChatFormatting.LIGHT_PURPLE));
          }
 
          saveToggleStates(player);
@@ -293,7 +293,7 @@ public class ModArmorSetHandler {
    @SubscribeEvent
    public static void onPlayerLogin(PlayerLoggedInEvent event) {
       Player player = event.getEntity();
-      if (!player.level().isClientSide) {
+      if (!player.level().isClientSide()) {
          loadToggleStates(player);
          if (player instanceof ServerPlayer serverPlayer) {
             syncAbilityState(serverPlayer);
@@ -306,7 +306,7 @@ public class ModArmorSetHandler {
    @SubscribeEvent
    public static void onPlayerClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
       Player player = event.getEntity();
-      if (!player.level().isClientSide && event.isWasDeath()) {
+      if (!player.level().isClientSide() && event.isWasDeath()) {
          loadToggleStates(player);
       }
    }
@@ -314,7 +314,7 @@ public class ModArmorSetHandler {
    @SubscribeEvent
    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
       if (event.getEntity() instanceof Player player) {
-         if (!player.level().isClientSide) {
+         if (!player.level().isClientSide()) {
             if (AnvilCraftCompat.isLoaded()) {
                ItemStack to = event.getTo();
                if (!to.isEmpty()) {
@@ -333,7 +333,7 @@ public class ModArmorSetHandler {
    @SubscribeEvent
    public static void onLivingDamage(LivingIncomingDamageEvent event) {
       if (event.getEntity() instanceof Player player) {
-         if (!player.level().isClientSide) {
+         if (!player.level().isClientSide()) {
             // Phasing players stand inside blocks by design; vanilla suffocation
             // would otherwise fire constantly. 仅墙体相位激活时豁免
             //（幻灵虚化开 / 超限相位偏移开），穿全套但未穿墙时不免窒息。
@@ -418,7 +418,7 @@ public class ModArmorSetHandler {
    private static void loadToggleStates(Player player) {
       CompoundTag data = player.getPersistentData();
       UUID uuid = player.getUUID();
-      int helmetMode = data.contains("dingdongji:helmet_mode") ? data.getInt("dingdongji:helmet_mode") : 5;
+      int helmetMode = data.contains("dingdongji:helmet_mode") ? data.getIntOr("dingdongji:helmet_mode", 5) : 5;
       HELMET_MODE.put(uuid, helmetMode);
       GlowingVision.GLOWING_VISION_ENABLED.put(uuid, helmetMode == 0 || helmetMode == 4);
       SurfaceWalking.load(data, uuid);

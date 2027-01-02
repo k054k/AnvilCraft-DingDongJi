@@ -1,7 +1,7 @@
 package com.dingdongji.mod.mixin;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,12 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(BlockEntityType.class)
 public abstract class BlockEntityTypeMixin {
-   private static final ResourceLocation ANCHORED_BEACON_ID = ResourceLocation.fromNamespaceAndPath("dingdongji", "anchored_beacon");
+   private static final Identifier ANCHORED_BEACON_ID = Identifier.fromNamespaceAndPath("dingdongji", "anchored_beacon");
 
    @Inject(method = "isValid", at = @At("HEAD"), cancellable = true)
    private void dingdongji$allowAnchoredBeacon(BlockState state, CallbackInfoReturnable<Boolean> cir) {
       if ((Object)this == BlockEntityType.BEACON) {
-         Block block = BuiltInRegistries.BLOCK.get(ANCHORED_BEACON_ID);
+         Block block = BuiltInRegistries.BLOCK.getValue(ANCHORED_BEACON_ID);
          if (state.is(block)) {
             cir.setReturnValue(true);
          }

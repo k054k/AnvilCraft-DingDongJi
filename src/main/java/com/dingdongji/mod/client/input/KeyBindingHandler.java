@@ -28,7 +28,7 @@ public class KeyBindingHandler {
       if (mc.player != null) {
          ModKeyBindings.tick(mc);
          SquatGeneratorClientHandler.tick(mc);
-         long window = mc.getWindow().getWindow();
+         long window = mc.getWindow().handle();
          // 轮盘触发键：本体"切换工具模式"键位绑定（默认左Alt）+ 左/右 Alt 硬编码兜底
          boolean wheelDown = GLFW.glfwGetKey(window, 342) == 1
             || GLFW.glfwGetKey(window, 346) == 1

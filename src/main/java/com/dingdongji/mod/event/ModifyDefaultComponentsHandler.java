@@ -1,119 +1,46 @@
 package com.dingdongji.mod.event;
 
-import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.item.ModItems;
-import com.mojang.datafixers.util.Unit;
-
-import java.lang.reflect.Field;
-import net.minecraft.core.component.DataComponentType;
+import dev.dubhe.anvilcraft.init.item.ModComponents;
+import dev.dubhe.anvilcraft.item.property.component.Eternal;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 
 public class ModifyDefaultComponentsHandler {
-   private static DataComponentType<?> cachedReforging = null;
-   private static DataComponentType<?> cachedEternal = null;
-   private static DataComponentType<?> cachedProvidence = null;
-   private static Object eternalInstance = null;
-   private static Object providenceInstance = null;
-   private static boolean initialized = false;
-
    @SubscribeEvent
    public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
-      initComponents();
-      if (initialized && (cachedReforging != null || cachedEternal != null || cachedProvidence != null)) {
-         setProvidence(event, ModItems.JI_SWORD.get());
-         setProvidence(event, ModItems.JI_PICKAXE.get());
-         setProvidence(event, ModItems.JI_HELMET.get());
-         setProvidence(event, ModItems.JI_CHESTPLATE.get());
-         setProvidence(event, ModItems.JI_LEGGINGS.get());
-         setProvidence(event, ModItems.JI_BOOTS.get());
-         setReforging(event, ModItems.EMBER_METAL_HELMET.get());
-         setReforging(event, ModItems.EMBER_METAL_CHESTPLATE.get());
-         setReforging(event, ModItems.EMBER_METAL_LEGGINGS.get());
-         setReforging(event, ModItems.EMBER_METAL_BOOTS.get());
-         setEternal(event, ModItems.TRANSCENDIUM_HELMET.get());
-         setEternal(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
-         setEternal(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
-         setEternal(event, ModItems.TRANSCENDIUM_BOOTS.get());
-         setProvidence(event, ModItems.TRANSCENDIUM_HELMET.get());
-         setProvidence(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
-         setProvidence(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
-         setProvidence(event, ModItems.TRANSCENDIUM_BOOTS.get());
-         setEternal(event, ModItems.CREATE_TEMPLATE.get());
-      }
+      setProvidence(event, ModItems.JI_SWORD.get());
+      setProvidence(event, ModItems.JI_PICKAXE.get());
+      setProvidence(event, ModItems.JI_HELMET.get());
+      setProvidence(event, ModItems.JI_CHESTPLATE.get());
+      setProvidence(event, ModItems.JI_LEGGINGS.get());
+      setProvidence(event, ModItems.JI_BOOTS.get());
+      setReforging(event, ModItems.EMBER_METAL_HELMET.get());
+      setReforging(event, ModItems.EMBER_METAL_CHESTPLATE.get());
+      setReforging(event, ModItems.EMBER_METAL_LEGGINGS.get());
+      setReforging(event, ModItems.EMBER_METAL_BOOTS.get());
+      setEternal(event, ModItems.TRANSCENDIUM_HELMET.get());
+      setEternal(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
+      setEternal(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
+      setEternal(event, ModItems.TRANSCENDIUM_BOOTS.get());
+      setProvidence(event, ModItems.TRANSCENDIUM_HELMET.get());
+      setProvidence(event, ModItems.TRANSCENDIUM_CHESTPLATE.get());
+      setProvidence(event, ModItems.TRANSCENDIUM_LEGGINGS.get());
+      setProvidence(event, ModItems.TRANSCENDIUM_BOOTS.get());
+      setEternal(event, ModItems.CREATE_TEMPLATE.get());
    }
 
-   private static void initComponents() {
-      if (!initialized) {
-         initialized = true;
-
-         try {
-            Class<?> modComponentsClass = Class.forName("dev.dubhe.anvilcraft.init.item.ModComponents");
-            cachedReforging = readStaticField(modComponentsClass, "FIRE_REFORGING");
-            if (cachedReforging == null) {
-               cachedReforging = readStaticField(modComponentsClass, "REFORGING");
-            }
-
-            cachedEternal = readStaticField(modComponentsClass, "ETERNAL");
-            cachedProvidence = readStaticField(modComponentsClass, "PROVIDENCE");
-         } catch (ClassNotFoundException var4) {
-            return;
-         }
-
-         if (cachedEternal != null) {
-            try {
-               Class<?> eternalClass = Class.forName("dev.dubhe.anvilcraft.item.property.component.Eternal");
-               Field instanceField = eternalClass.getDeclaredField("INSTANCE");
-               instanceField.setAccessible(true);
-               eternalInstance = instanceField.get(null);
-            } catch (Exception var3) {
-                KryptonMod.LOGGER.warn("获取 Eternal.INSTANCE 失败", var3);
-            }
-         }
-
-         if (cachedProvidence != null) {
-            try {
-               Class<?> providenceClass = Class.forName("dev.dubhe.anvilcraft.item.property.component.Providence");
-               Field instanceField = providenceClass.getDeclaredField("INSTANCE");
-               instanceField.setAccessible(true);
-               providenceInstance = instanceField.get(null);
-            } catch (Exception var2) {
-                KryptonMod.LOGGER.warn("获取 Providence.INSTANCE 失败", var2);
-            }
-         }
-      }
-   }
-
-   private static DataComponentType<?> readStaticField(Class<?> clazz, String fieldName) {
-      try {
-         Field field = clazz.getDeclaredField(fieldName);
-         field.setAccessible(true);
-         return (DataComponentType<?>)field.get(null);
-      } catch (Exception var3) {
-          KryptonMod.LOGGER.warn("读取 ModComponents.{} 失败: {}", fieldName, var3.getMessage());
-         return null;
-      }
-   }
-
-   @SuppressWarnings("unchecked")
    private static void setReforging(ModifyDefaultComponentsEvent event, Item item) {
-      if (cachedReforging != null) {
-         event.modify(item, builder -> builder.set((DataComponentType)cachedReforging, (Object)Unit.INSTANCE));
-      }
+      event.modify(item, builder -> builder.set(ModComponents.FIRE_REFORGING, Unit.INSTANCE));
    }
 
-   @SuppressWarnings("unchecked")
    private static void setEternal(ModifyDefaultComponentsEvent event, Item item) {
-      if (cachedEternal != null && eternalInstance != null) {
-         event.modify(item, builder -> builder.set((DataComponentType)cachedEternal, eternalInstance));
-      }
+      event.modify(item, builder -> builder.set(ModComponents.ETERNAL, Eternal.DEFAULT));
    }
 
-   @SuppressWarnings("unchecked")
    private static void setProvidence(ModifyDefaultComponentsEvent event, Item item) {
-      if (cachedProvidence != null && providenceInstance != null) {
-         event.modify(item, builder -> builder.set((DataComponentType)cachedProvidence, providenceInstance));
-      }
+      event.modify(item, builder -> builder.set(ModComponents.PROVIDENCE, Unit.INSTANCE));
    }
 }

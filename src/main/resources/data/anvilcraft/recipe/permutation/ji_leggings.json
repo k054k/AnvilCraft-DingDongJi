@@ -7,7 +7,9 @@
                         "material":  {
                                          "type":  "anvilcraft:empty"
                                      },
-                        "result":  "minecraft:golden_leggings"
+                        "result":  {
+                                       "id":  "minecraft:golden_leggings"
+                                   }
                     }
                 ],
     "type":  "anvilcraft:permutation"

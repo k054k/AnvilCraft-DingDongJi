@@ -1,15 +1,9 @@
 {
-  "type": "minecraft:smithing_transform",
-  "template": {
-    "item": "anvilcraft:frost_metal_upgrade_smithing_template"
-  },
-  "base": {
-    "item": "dingdongji:royal_steel_boots"
-  },
-  "addition": {
-    "item": "anvilcraft:frost_metal_ingot"
-  },
-  "result": {
-    "id": "dingdongji:frost_metal_boots"
-  }
+    "type":  "minecraft:smithing_transform",
+    "template":  "anvilcraft:frost_metal_upgrade_smithing_template",
+    "base":  "dingdongji:royal_steel_boots",
+    "addition":  "anvilcraft:frost_metal_ingot",
+    "result":  {
+                   "id":  "dingdongji:frost_metal_boots"
+               }
 }

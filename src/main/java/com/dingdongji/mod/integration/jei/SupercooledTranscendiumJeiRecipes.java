@@ -5,8 +5,11 @@ import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemInjectRecipe;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 
@@ -62,18 +65,18 @@ public final class SupercooledTranscendiumJeiRecipes {
             }
          }
          ItemInjectRecipe recipe = builder.buildRecipe();
-         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
+         Identifier id = Identifier.fromNamespaceAndPath(
             "dingdongji", "item_inject/transcendium_" + tier);
-         recipes.add(new RecipeHolder<>(id, recipe));
+         recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe));
       }
       return recipes;
    }
 
    private static Item acItem(String path) {
-      return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", path));
+      return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", path));
    }
 
    private static Block acBlock(String path) {
-      return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", path));
+      return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("anvilcraft", path));
    }
 }

@@ -5,7 +5,7 @@ import com.dingdongji.mod.recipe.ItemPortalConversionRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
  */
 public final class ModEndGatewayHandler {
    private static final ResourceKey<Level> THE_END =
-      ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse("minecraft:the_end"));
+      ResourceKey.create(Registries.DIMENSION, Identifier.parse("minecraft:the_end"));
    /** 跨维度旅行时打的标记：只有从其他维度穿过末地传送门进入末地的物品才允许转换。 */
    private static final String TAG_FROM_END_PORTAL = "dingdongji_from_end_portal";
    private static Item cachedDustItem;
@@ -38,7 +38,7 @@ public final class ModEndGatewayHandler {
    /** 末地尘：AnvilCraft 的 end_dust，未安装时退化为原版末地石。 */
    private static Item dustItem() {
       if (cachedDustItem == null) {
-         Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse("anvilcraft:end_dust"));
+         Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse("anvilcraft:end_dust"));
          cachedDustItem = item == Items.AIR ? Items.END_STONE : item;
       }
       return cachedDustItem;
@@ -49,7 +49,7 @@ public final class ModEndGatewayHandler {
    private static ItemPortalConversionRecipe findRecipe(ServerLevel level, ItemStack input) {
       RecipeType<ItemPortalConversionRecipe> type =
           ModRecipes.ITEM_PORTAL_CONVERSION_TYPE.get();
-      for (var holder : level.getRecipeManager().getAllRecipesFor(type)) {
+      for (var holder : level.recipeAccess().recipeMap().byType(type)) {
          ItemPortalConversionRecipe r = holder.value();
          if (r.matchesItem(input)) return r;
       }
@@ -76,7 +76,7 @@ public final class ModEndGatewayHandler {
       }
 
       var persistentData = itemEntity.getPersistentData();
-      if (!persistentData.getBoolean(TAG_FROM_END_PORTAL)) {
+      if (!persistentData.getBooleanOr(TAG_FROM_END_PORTAL, false)) {
          return;
       }
       // 消费标记：防止物品长期滞留末地或存档重载后被重复转换

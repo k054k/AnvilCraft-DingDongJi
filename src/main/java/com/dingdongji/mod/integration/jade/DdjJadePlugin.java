@@ -18,7 +18,7 @@ public class DdjJadePlugin implements IWailaPlugin {
    public void register(IWailaCommonRegistration registration) {
       // 过冷浮霜金属块：服务端把 frost_seconds 写入 ddj_duration 键
       registration.registerBlockDataProvider(
-         SupercooledDurationProvider.INSTANCE, SupercooledFrostMetalBlock.class);
+         SupercooledDurationProvider.DATA_PROVIDER, SupercooledFrostMetalBlock.class);
    }
 
    @Override
@@ -32,6 +32,6 @@ public class DdjJadePlugin implements IWailaPlugin {
          SupercooledDurationProvider.INSTANCE, SupercooledFrostMetalBlock.class);
       // 本体常温浮霜金属块：补一行"温度等级：常温"（本体仅对可加热方块显示温度行）
       registration.registerBlockComponent(
-         FrostMetalHeatTierProvider.INSTANCE, dev.dubhe.anvilcraft.block.FrostMetalBlock.class);
+         FrostMetalHeatTierProvider.INSTANCE, dev.dubhe.anvilcraft.block.decoration.frost.FrostMetalBlock.class);
    }
 }

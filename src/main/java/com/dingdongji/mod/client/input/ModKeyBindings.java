@@ -1,5 +1,6 @@
 package com.dingdongji.mod.client.input;
 
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.client.ClientAbilityState;
 import com.dingdongji.mod.item.ModItems;
 import com.dingdongji.mod.network.AbilityTogglePacket;
@@ -13,21 +14,21 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class ModKeyBindings {
-   public static final String CATEGORY = "key.categories.dingdongji";
+   public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(KryptonMod.of("dingdongji"));
    public static final String ABILITY_NAME = "key.dingdongji.ability_toggle";
    public static final String GLOWING_NAME = "key.dingdongji.glowing_vision_toggle";
    public static final String NEUTRON_BARRIER_NAME = "key.dingdongji.neutron_barrier_toggle";
    public static final KeyMapping ABILITY_KEY = new KeyMapping(
-      "key.dingdongji.ability_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 71, "key.categories.dingdongji"
+      "key.dingdongji.ability_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 71, CATEGORY
    );
    public static final KeyMapping GLOWING_VISION_KEY = new KeyMapping(
-      "key.dingdongji.glowing_vision_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 67, "key.categories.dingdongji"
+      "key.dingdongji.glowing_vision_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 67, CATEGORY
    );
    public static final KeyMapping NEUTRON_BARRIER_KEY = new KeyMapping(
-      "key.dingdongji.neutron_barrier_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 90, "key.categories.dingdongji"
+      "key.dingdongji.neutron_barrier_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 90, CATEGORY
    );
    /**
     * 完整套装开关：超限相位偏移与幻灵幻影共用。服务端按当前穿着分发——
@@ -35,10 +36,11 @@ public class ModKeyBindings {
     */
    public static final String FULL_SET_TOGGLE_NAME = "key.dingdongji.full_set_toggle";
    public static final KeyMapping FULL_SET_TOGGLE_KEY = new KeyMapping(
-      "key.dingdongji.full_set_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 72, "key.categories.dingdongji"
+      "key.dingdongji.full_set_toggle", KeyConflictContext.IN_GAME, Type.KEYSYM, 72, CATEGORY
    );
 
    public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+      event.registerCategory(CATEGORY);
       event.register(ABILITY_KEY);
       event.register(GLOWING_VISION_KEY);
       event.register(NEUTRON_BARRIER_KEY);
@@ -55,18 +57,15 @@ public class ModKeyBindings {
          }
       }
 
-      PacketDistributor.sendToServer(new AbilityTogglePacket(false));
+      ClientPacketDistributor.sendToServer(new AbilityTogglePacket(false));
    }
 
    public static void tick(Minecraft mc) {
-      // Single "toggle boots ability" key for every pair of boots: server-side
-      // the handler dispatches by the currently worn boots and each ability has
-      // its own per-player state, so toggling one pair never affects another.
       while (ABILITY_KEY.consumeClick()) {
          sendBootsAbilityToggle(mc);
       }
 
-      for (; GLOWING_VISION_KEY.consumeClick(); PacketDistributor.sendToServer(new GlowingVisionTogglePacket())) {
+      for (; GLOWING_VISION_KEY.consumeClick(); ClientPacketDistributor.sendToServer(new GlowingVisionTogglePacket())) {
          if (mc.player != null) {
             ItemStack helmet = mc.player.getItemBySlot(EquipmentSlot.HEAD);
             if (helmet.is(ModItems.TRANSCENDIUM_HELMET.get())) {
@@ -76,11 +75,11 @@ public class ModKeyBindings {
       }
 
       while (NEUTRON_BARRIER_KEY.consumeClick()) {
-         PacketDistributor.sendToServer(new NeutronBarrierTogglePacket());
+         ClientPacketDistributor.sendToServer(new NeutronBarrierTogglePacket());
       }
 
       while (FULL_SET_TOGGLE_KEY.consumeClick()) {
-         PacketDistributor.sendToServer(new FullSetTogglePacket());
+         ClientPacketDistributor.sendToServer(new FullSetTogglePacket());
       }
    }
 }

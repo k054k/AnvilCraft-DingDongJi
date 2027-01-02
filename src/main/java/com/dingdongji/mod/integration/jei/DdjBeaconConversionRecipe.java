@@ -5,7 +5,7 @@ import dev.dubhe.anvilcraft.integration.jei.recipe.BeaconConversionRecipe;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -42,11 +42,11 @@ public final class DdjBeaconConversionRecipe extends BeaconConversionRecipe {
 
    public static List<BeaconConversionRecipe> getAll() {
       List<BeaconConversionRecipe> recipes = new ArrayList<>();
-      Block enchantedGold = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block"));
-      Item enchantedGoldIngot = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "enchanted_gold_ingot"));
-      Item cursedGoldIngot = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "cursed_gold_ingot"));
+      Block enchantedGold = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block"));
+      Item enchantedGoldIngot = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "enchanted_gold_ingot"));
+      Item cursedGoldIngot = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "cursed_gold_ingot"));
       ItemStack inscribedBeacon = new ItemStack(ModBlocks.ANCHORED_BEACON.get());
-      ItemStack corruptedBeacon = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "corrupted_beacon")));
+      ItemStack corruptedBeacon = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "corrupted_beacon")));
       Block cursedHeavy = ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
       Block enchantedHeavy = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
 

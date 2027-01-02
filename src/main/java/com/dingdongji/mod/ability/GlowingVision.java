@@ -133,7 +133,7 @@ public class GlowingVision {
             clearGlowingTargets(player);
          }
          String[] names = new String[]{"高亮开", "高亮关", "夜视开", "夜视关", "全开", "全关"};
-         player.displayClientMessage(ArmorSets.actionMessage("适应", names[nextMode], ModArmorSetHandler.HELMET_MODE_COLORS[nextMode]), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("适应", names[nextMode], ModArmorSetHandler.HELMET_MODE_COLORS[nextMode]));
          ModArmorSetHandler.saveToggleStates(player);
          ModArmorSetHandler.syncAbilityState(player);
       }

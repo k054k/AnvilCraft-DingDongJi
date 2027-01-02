@@ -124,7 +124,7 @@ public abstract class TranscendenceGrindstoneMenuMixin {
       consumeModifier(this.usedGold);
 
       // 服务端侧把产物（诅咒重质金块）放回玩家背包
-      if (!player.level().isClientSide && this.usedGold > 0) {
+      if (!player.level().isClientSide() && this.usedGold > 0) {
          Item cursedHeavy = ModItems.CURSED_HEAVY_GOLD_BLOCK.get();
          player.getInventory().placeItemBackInInventory(
             new ItemStack(cursedHeavy, this.usedGold)

@@ -1,0 +1,10 @@
+{
+  "layers": {
+    "humanoid": [
+      { "texture": "dingdongji:ji" }
+    ],
+    "humanoid_leggings": [
+      { "texture": "dingdongji:ji" }
+    ]
+  }
+}

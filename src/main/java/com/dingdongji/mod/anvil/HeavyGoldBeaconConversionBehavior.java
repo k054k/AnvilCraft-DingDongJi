@@ -6,7 +6,8 @@ import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +39,7 @@ public class HeavyGoldBeaconConversionBehavior implements IAnvilBehavior {
    private static final Map<Integer, Float> CHANCE = Map.of(1, 0.18F, 2, 0.45F, 3, 1.0F);
 
    @Override
-   public boolean handle(Level level, BlockPos hitPos, BlockState hitState, float fallDistance, AnvilEvent.OnLand event) {
+   public boolean handle(ServerLevel level, BlockPos hitPos, BlockState hitState, double fallDistance, AnvilEvent.OnLand event) {
       Block cursedHeavy = ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get();
       Block enchantedHeavy = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
       Block firstLayerBlock;
@@ -78,12 +79,10 @@ public class HeavyGoldBeaconConversionBehavior implements IAnvilBehavior {
             if (firstLayerBlock == cursedHeavy) {
                level.setBlockAndUpdate(
                   hitPos,
-                  BuiltInRegistries.BLOCK.get(ResourceLocation.parse("anvilcraft:corrupted_beacon")).defaultBlockState()
+                  BuiltInRegistries.BLOCK.getValue(Identifier.parse("anvilcraft:corrupted_beacon")).defaultBlockState()
                );
-            } else if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-               com.dingdongji.mod.util.BeaconBaseHelper.convertToAnchored(serverLevel, hitPos);
             } else {
-               level.setBlockAndUpdate(hitPos, ModBlocks.ANCHORED_BEACON.get().defaultBlockState());
+               com.dingdongji.mod.util.BeaconBaseHelper.convertToAnchored(level, hitPos);
             }
             return true;
          }
@@ -106,7 +105,7 @@ public class HeavyGoldBeaconConversionBehavior implements IAnvilBehavior {
    }
 
    private static Item ingot(String path) {
-      return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", path));
+      return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", path));
    }
 
    /** 在 commonSetup 中调用（注册表冻结后）。

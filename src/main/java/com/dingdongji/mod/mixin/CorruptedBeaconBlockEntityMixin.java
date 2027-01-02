@@ -19,11 +19,11 @@ public abstract class CorruptedBeaconBlockEntityMixin {
       method = "updateBase(Lnet/minecraft/world/level/Level;III)I",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"
+         target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
       ),
       require = 1
    )
-   private static boolean dingdongji$cursedHeavyGoldBase(BlockState state, Block block) {
-      return state.is(block) || state.is((Block) ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get());
+   private static boolean dingdongji$cursedHeavyGoldBase(BlockState state, Object block) {
+      return (block instanceof Block b && state.is(b)) || state.is(ModBlocks.CURSED_HEAVY_GOLD_BLOCK.get());
    }
 }

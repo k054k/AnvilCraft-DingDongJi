@@ -1,9 +1,17 @@
-﻿{
+{
     "inputs":  [
-                   "dingdongji:spectral_helmet",
-                   "dingdongji:spectral_chestplate",
-                   "dingdongji:spectral_leggings",
-                   "dingdongji:spectral_boots"
+                   {
+                       "id":  "dingdongji:spectral_helmet"
+                   },
+                   {
+                       "id":  "dingdongji:spectral_chestplate"
+                   },
+                   {
+                       "id":  "dingdongji:spectral_leggings"
+                   },
+                   {
+                       "id":  "dingdongji:spectral_boots"
+                   }
                ],
     "material":  {
                      "cost":  2,
