@@ -57,5 +57,11 @@ public class _TempLang {
         provider.add("key.dingdongji.neutron_barrier_toggle", "Toggle Neutron Field");
         provider.add("key.dingdongji.full_set_toggle", "Full Set Toggle");
 
+        // entity & jade config
+        provider.add("entity.dingdongji.phantom_decoy", "Phantom Decoy");
+        provider.add("config.jade.plugin_dingdongji.supercooled_duration", "Supercooled Duration");
+        provider.add("config.jade.plugin_dingdongji.frost_metal_heat_tier", "Frost Metal Heat Tier");
+        provider.add("config.jade.plugin_dingdongji.cursed_heavy_gold_enchant_power", "Heavy Cursed Gold Block Enchant Power");
+
     }
 }

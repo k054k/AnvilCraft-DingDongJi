@@ -8,7 +8,8 @@ dependencies {
     api(libs.ageratum)
 
     // AnvilCraft
-    api(libs.anvilcraft)
+    implementation(libs.anvilcraft) { transitive = false }
+    interfaceInjectionData(libs.anvilcraft) { transitive = false }
 
     // JEI
     compileClasspath(libs.jei.common.api) { transitive = false }

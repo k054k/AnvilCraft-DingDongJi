@@ -2,14 +2,14 @@
 minecraft = "1.21.1"
 neoForge = "21.1.268"
 
-anvillib = "2.0.1+snapshot.703"
-ageratum = "1.0.0"
-anvilcraft = "1.6.0"
+anvillib = "2.0.1+snapshot.832"
+ageratum = "1.0.1+build.231"
+anvilcraft = "1.6.1+build.3416"
 
 jei = "19.70.0.469"
 jade = "15.10.5+neoforge"
 
-modDevGradle = "2.0.142"
+modDevGradle = "2.0.147"
 
 [libraries]
 anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-1.21.1", version.ref = "anvillib" }
