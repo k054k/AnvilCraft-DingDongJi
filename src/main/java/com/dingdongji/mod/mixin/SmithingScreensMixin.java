@@ -7,8 +7,9 @@ import com.dingdongji.mod.network.SelectTemplateModePacket;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,12 +33,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class SmithingScreensMixin {
 
    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = false)
-   private void ddj$sendSelectedMode(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-      if (button != 0) {
+   private void ddj$sendSelectedMode(MouseButtonEvent event, boolean isDoubleClick, CallbackInfoReturnable<Boolean> cir) {
+      if (event.button() != 0) {
          return;
       }
       try {
-         ItemStack hovered = this.ddj$templateAt(mouseX, mouseY);
+         ItemStack hovered = this.ddj$templateAt(event.x(), event.y());
          if (hovered == null || hovered.isEmpty() || !ModItems.isCreateTemplate(hovered)) {
             return;
          }
@@ -47,7 +48,7 @@ public abstract class SmithingScreensMixin {
          );
          AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
          int containerId = screen.getMenu().containerId;
-         PacketDistributor.sendToServer(new SelectTemplateModePacket(containerId, mode.mode()));
+         ClientPacketDistributor.sendToServer(new SelectTemplateModePacket(containerId, mode.mode()));
 
          // 仅超限台菜单存在 selectedTemplate 字段；相邻台走到 isInstance 判定即跳过
          try {

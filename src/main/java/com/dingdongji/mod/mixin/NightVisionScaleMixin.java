@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin({GameRenderer.class})
 public abstract class NightVisionScaleMixin {
    @Inject(
-      method = {"getNightVisionScale"},
+      method = {"nightVisionScale"},
       at = {@At("HEAD")},
       cancellable = true
    )

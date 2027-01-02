@@ -1,11 +1,9 @@
 {
-  "type": "dingdongji:item_portal_conversion",
-  "input": {
-    "item": "dingdongji:transcendium_leggings"
-  },
-  "portal": "minecraft:end_portal",
-  "result": {
-    "id": "dingdongji:spectral_leggings",
-    "chance": 1
-  }
+    "type":  "dingdongji:item_portal_conversion",
+    "input":  "dingdongji:transcendium_leggings",
+    "portal":  "minecraft:end_portal",
+    "result":  {
+                   "id":  "dingdongji:spectral_leggings",
+                   "chance":  1
+               }
 }

@@ -1,20 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "III",
-    "INI",
-    "III"
-  ],
-  "key": {
-    "I": {
-      "item": "dingdongji:ji_ingot"
-    },
-    "N": {
-      "item": "minecraft:netherite_upgrade_smithing_template"
-    }
-  },
-  "result": {
-    "id": "dingdongji:ji_upgrade",
-    "count": 1
-  }
+    "type":  "minecraft:crafting_shaped",
+    "pattern":  [
+                    "III",
+                    "INI",
+                    "III"
+                ],
+    "key":  {
+                "I":  "dingdongji:ji_ingot",
+                "N":  "minecraft:netherite_upgrade_smithing_template"
+            },
+    "result":  {
+                   "id":  "dingdongji:ji_upgrade",
+                   "count":  1
+               }
 }

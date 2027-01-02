@@ -9,23 +9,24 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -77,10 +78,10 @@ public abstract class BeaconBlockEntityMixin {
       }
       if (firstLayerBlock == cursedHeavy) {
          TriggerUtil.convertBeacon(level, pos);
-         Block corrupted = (Block)BuiltInRegistries.BLOCK.get(ResourceLocation.parse("anvilcraft:corrupted_beacon"));
+         Block corrupted = BuiltInRegistries.BLOCK.getValue(Identifier.parse("anvilcraft:corrupted_beacon"));
          serverLevel.setBlockAndUpdate(pos, corrupted.defaultBlockState());
-         if (serverLevel.getServer().getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).get()) {
-            serverLevel.setWeatherParameters(0, ServerLevel.THUNDER_DURATION.sample(serverLevel.getRandom()), true, true);
+         if (serverLevel.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
+            serverLevel.getServer().setWeatherParameters(0, ServerLevel.THUNDER_DURATION.sample(serverLevel.getRandom()), true, true);
          }
       } else {
          BeaconBaseHelper.convertToAnchored(serverLevel, pos);
@@ -115,7 +116,7 @@ public abstract class BeaconBlockEntityMixin {
          }
          // 时定：每 tick 扫描，光柱实际照到的第一个白名单方块，
          // 再以该方块为中心把 5×5×5 立方体内的时定配方方块一并锁定（当 tick 即冻结）
-         if (beamTop < level.getMaxBuildHeight()) {
+         if (beamTop <= level.getMaxY()) {
             BlockPos hitPos = new BlockPos(pos.getX(), beamTop, pos.getZ());
             BlockState hitState = level.getBlockState(hitPos);
             if (BeamLockTracker.isAnchorable(hitState)) {
@@ -164,8 +165,8 @@ public abstract class BeaconBlockEntityMixin {
       EntityType<?> target = recipe.result();
       CompoundTag tag = new CompoundTag();
       tag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(target).toString());
-      Entity created = EntityType.loadEntityRecursive(tag, level, e -> {
-         e.moveTo(entity.getX(), entity.getY(), entity.getZ(), e.getYRot(), e.getXRot());
+      Entity created = EntityType.loadEntityRecursive(tag, level, new EntitySpawnRequest(EntitySpawnReason.CONVERSION, false), e -> {
+         e.snapTo(entity.getX(), entity.getY(), entity.getZ(), e.getYRot(), e.getXRot());
          return e;
       });
       if (created == null) {
@@ -174,7 +175,7 @@ public abstract class BeaconBlockEntityMixin {
       // 与本体 MobTransformRecipe.apply 一致：Mob 需 finalizeSpawn
       if (created instanceof net.minecraft.world.entity.Mob mob) {
          mob.finalizeSpawn(level, level.getCurrentDifficultyAt(created.blockPosition()),
-            net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+            EntitySpawnReason.NATURAL, null);
       }
       // 配方指定的生成物手持物品（如巨人→僵尸时手持砧）
       net.minecraft.world.item.ItemStack held = variant != null ? variant.resultItem() : recipe.resultItem();
@@ -192,13 +193,12 @@ public abstract class BeaconBlockEntityMixin {
    }
 
    private static Map<EntityType<?>, java.util.List<com.dingdongji.mod.recipe.AnchoredMobTransformRecipe>> ddj$reverseTransformMap(ServerLevel level) {
-      RecipeManager manager = level.getServer().getRecipeManager();
+      RecipeManager manager = level.recipeAccess();
       if (ddj$reverseTransformMap == null || ddj$reverseTransformOwner != manager) {
          Map<EntityType<?>, java.util.List<com.dingdongji.mod.recipe.AnchoredMobTransformRecipe>> map = new HashMap<>();
          for (RecipeHolder<com.dingdongji.mod.recipe.AnchoredMobTransformRecipe> holder
-            : manager.getAllRecipesFor(
-               (RecipeType<com.dingdongji.mod.recipe.AnchoredMobTransformRecipe>)(Object)
-                  com.dingdongji.mod.init.ModRecipes.ANCHORED_MOB_TRANSFORM_TYPE.get())) {
+            : manager.recipeMap().byType(
+               com.dingdongji.mod.init.ModRecipes.ANCHORED_MOB_TRANSFORM_TYPE.get())) {
             // 一个配方可含多个输入实体（如掠夺者/卫道士/唤魔者→村民），逐一建索引；
             // 同一实体类型可有多条带手持条件的配方（如巨人的三条逆向）
             for (EntityType<?> input : holder.value().inputs()) {

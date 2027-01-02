@@ -10,7 +10,7 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,8 +32,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed;
 public class JiSetAbility {
    public static final Map<UUID, Boolean> JI_SET_ENABLED = new HashMap<>();
    public static final Set<UUID> JI_SNEAKING = new HashSet<>();
-   public static final ResourceLocation JI_SET_BREAK_SPEED_ID = ResourceLocation.parse("dingdongji:ji_set_break_speed");
-   public static final ResourceLocation JI_SET_REACH_ID = ResourceLocation.parse("dingdongji:ji_set_reach");
+   public static final Identifier JI_SET_BREAK_SPEED_ID = Identifier.parse("dingdongji:ji_set_break_speed");
+   public static final Identifier JI_SET_REACH_ID = Identifier.parse("dingdongji:ji_set_reach");
 
    public static void toggleJiSet(ServerPlayer player) {
       if (ArmorSets.hasFullJiSet(player)) {
@@ -41,7 +41,7 @@ public class JiSetAbility {
          // 开关只管"下蛋"，默认关闭；挖掘速度/交互距离是全套常驻被动
          boolean enabled = !JI_SET_ENABLED.getOrDefault(uuid, false);
          JI_SET_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("下蛋", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("下蛋", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          ModArmorSetHandler.saveToggleStates(player);
       }
    }
@@ -103,7 +103,21 @@ public class JiSetAbility {
       egg.setDefaultPickUpDelay();
       level.addFreshEntity(egg);
       level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.0F);
-      level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHICKEN_HURT, SoundSource.NEUTRAL, 1.0F, 1.0F);
+      level.playSound(
+         null,
+         player.getX(),
+         player.getY(),
+         player.getZ(),
+         SoundEvents.CHICKEN_SOUNDS
+            .get(net.minecraft.world.entity.animal.chicken.ChickenSoundVariants.SoundSet.CLASSIC)
+            .adultSounds()
+            .hurtSound()
+            .orElseThrow()
+            .value(),
+         SoundSource.NEUTRAL,
+         1.0F,
+         1.0F
+      );
       level.sendParticles(ParticleTypes.POOF, player.getX() + bx, player.getY() + 0.6, player.getZ() + bz, 10, bx * 0.3, 0.2, bz * 0.3, 0.05);
    }
 
@@ -113,16 +127,16 @@ public class JiSetAbility {
          return Items.EGG;
       }
       double r = Math.random();
-      ResourceLocation id;
+      Identifier id;
       if (r < 0.001) {
-         id = ResourceLocation.parse("mynethersdelight:enchanted_golden_egg");
+         id = Identifier.parse("mynethersdelight:enchanted_golden_egg");
       } else if (r < 0.01) {
-         id = ResourceLocation.parse("mynethersdelight:golden_egg");
+         id = Identifier.parse("mynethersdelight:golden_egg");
       } else {
          return Items.EGG;
       }
 
-      Item item = BuiltInRegistries.ITEM.get(id);
+      Item item = BuiltInRegistries.ITEM.getValue(id);
       return item == Items.AIR ? Items.EGG : item;
    }
 
@@ -163,6 +177,6 @@ public class JiSetAbility {
    }
 
    public static void load(CompoundTag data, UUID uuid) {
-      JI_SET_ENABLED.put(uuid, data.getBoolean("dingdongji:ji_egg"));
+      JI_SET_ENABLED.put(uuid, data.getBooleanOr("dingdongji:ji_egg", false));
    }
 }

@@ -1,11 +1,9 @@
 {
-  "type": "dingdongji:item_portal_conversion",
-  "input": {
-    "item": "dingdongji:royal_steel_chestplate"
-  },
-  "portal": "minecraft:end_portal",
-  "result": {
-    "id": "dingdongji:spectral_chestplate",
-    "chance": 0.5
-  }
+    "type":  "dingdongji:item_portal_conversion",
+    "input":  "dingdongji:royal_steel_chestplate",
+    "portal":  "minecraft:end_portal",
+    "result":  {
+                   "id":  "dingdongji:spectral_chestplate",
+                   "chance":  0.5
+               }
 }

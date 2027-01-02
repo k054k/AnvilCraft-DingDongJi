@@ -2,40 +2,28 @@ package com.dingdongji.mod.item;
 
 import com.dingdongji.mod.item.component.DevourData;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.item.ToolMaterial;
 
-public class BlackHoleSwordItem extends SwordItem {
-   public BlackHoleSwordItem() {
+public class BlackHoleSwordItem extends Item {
+   public BlackHoleSwordItem(Properties properties) {
       super(
-         Tiers.WOOD,
-         new Properties()
+         properties
+            .sword(ToolMaterial.WOOD, 0.0F, -2.4F)
             .stacksTo(1)
             .rarity(Rarity.EPIC)
             .fireResistant()
-            .attributes(SwordItem.createAttributes(Tiers.WOOD, 0, -2.4F))
+            .enchantable(22)
             .component(ModComponents.DEVOUR.get(), new DevourData(0))
-            .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
+            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
       );
    }
 
-   public boolean isDamageable(ItemStack stack) {
-      return false;
-   }
-
-   public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-      return true;
-   }
-
-   public boolean isEnchantable(ItemStack stack) {
-      return true;
-   }
-
-   public int getEnchantmentValue(ItemStack stack) {
-      return 22;
+   @Override
+   public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
    }
 }

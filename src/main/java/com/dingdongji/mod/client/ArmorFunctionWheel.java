@@ -9,14 +9,15 @@ import dev.anvilcraft.lib.v2.wheel.client.input.WheelScreenController;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * 功能盔甲开关轮盘，与 {@link CreateTemplateWheel} 同一套 anvillib wheel API：
@@ -51,14 +52,14 @@ public final class ArmorFunctionWheel {
       CONTROLLER.onHoldKeyReleased();
    }
 
-   private record Entry(String label, int state, ItemStack icon, ResourceLocation texture) {
+   private record Entry(String label, int state, ItemStack icon, Identifier texture) {
       private Entry(String label, int state, ItemStack icon) {
          this(label, state, icon, null);
       }
 
       /** 使用原版状态效果贴图（18x18）作为图标的项，如 glowing / night_vision。 */
       private static Entry ofEffect(String label, int state, String effectPath) {
-         return new Entry(label, state, ItemStack.EMPTY, ResourceLocation.withDefaultNamespace("textures/mob_effect/" + effectPath + ".png"));
+         return new Entry(label, state, ItemStack.EMPTY, Identifier.withDefaultNamespace("textures/mob_effect/" + effectPath + ".png"));
       }
    }
 
@@ -93,11 +94,11 @@ public final class ArmorFunctionWheel {
          // WheelWidget 已将 pose 平移到扇区中心，在 (-8,-8) 绘制 16x16 图标
          builder.action("state_" + entry.state(), label, (graphics, pose, x, y) -> {
             if (entry.texture() != null) {
-               graphics.blit(entry.texture(), -8, -8, 16, 16, 0.0F, 0.0F, 18, 18, 18, 18);
+               graphics.blit(GuiPipeline.TEXTURED, entry.texture(), -8, -8, 0.0F, 0.0F, 16, 16, 18, 18, 18, 18);
             } else {
-               graphics.renderItem(entry.icon(), -8, -8);
+               graphics.item(entry.icon(), -8, -8);
             }
-         }, ctx -> PacketDistributor.sendToServer(new ArmorFunctionSelectPacket(hand, entry.state())));
+         }, ctx -> ClientPacketDistributor.sendToServer(new ArmorFunctionSelectPacket(hand, entry.state())));
       }
 
       return builder.build();
@@ -105,7 +106,7 @@ public final class ArmorFunctionWheel {
 
    /** 铁砧工艺的 √ / X 标记物品；意外缺失时回退为盔甲本身。 */
    private static ItemStack markIcon(String id, ItemStack fallback) {
-      Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+      Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
       return item == Items.AIR ? fallback : new ItemStack(item);
    }
 }

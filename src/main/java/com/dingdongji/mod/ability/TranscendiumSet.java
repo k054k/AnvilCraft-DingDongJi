@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -21,8 +21,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem.Type;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemAttributeModifiers.Builder;
 import net.minecraft.world.item.component.ItemAttributeModifiers.Entry;
@@ -33,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class TranscendiumSet {
    public static final Map<UUID, Boolean> TRANSCENDIUM_PHASE_ENABLED = new HashMap<>();
-   private static final ResourceLocation MEANINGLESS_ARMOR_ID = ResourceLocation.fromNamespaceAndPath("dingdongji", "meaningless_armor");
-   private static final ResourceLocation MEANINGLESS_TOUGHNESS_ID = ResourceLocation.fromNamespaceAndPath("dingdongji", "meaningless_toughness");
+   private static final Identifier MEANINGLESS_ARMOR_ID = Identifier.fromNamespaceAndPath("dingdongji", "meaningless_armor");
+   private static final Identifier MEANINGLESS_TOUGHNESS_ID = Identifier.fromNamespaceAndPath("dingdongji", "meaningless_toughness");
 
    public static void toggleTranscendiumPhase(ServerPlayer player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
@@ -42,12 +42,12 @@ public class TranscendiumSet {
          UUID uuid = player.getUUID();
          boolean enabled = !TRANSCENDIUM_PHASE_ENABLED.getOrDefault(uuid, false);
          if (enabled && !ArmorSets.hasFullTranscendiumSet(player)) {
-            player.displayClientMessage(Component.literal("相位偏移需要穿戴全套超限合金盔甲").withStyle(ChatFormatting.RED), true);
+            player.sendOverlayMessage(Component.literal("相位偏移需要穿戴全套超限合金盔甲").withStyle(ChatFormatting.RED));
             return;
          }
 
          TRANSCENDIUM_PHASE_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("相位偏移", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("相位偏移", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          ModArmorSetHandler.saveToggleStates(player);
          ModArmorSetHandler.syncAbilityState(player);
       }
@@ -62,7 +62,7 @@ public class TranscendiumSet {
       if (!ArmorSets.hasFullTranscendiumSet(player) || player.getAbilities().flying || player.isSpectator()) {
          return;
       }
-      double minY = player.level().getMinBuildHeight();
+      double minY = player.level().getMinY();
       double y = player.getY();
       Vec3 mot = player.getDeltaMovement();
       if (y < minY) {
@@ -86,37 +86,37 @@ public class TranscendiumSet {
    }
 
    public static void handleMeaninglessConversion(Player player) {
-      for (ItemStack stack : player.getInventory().items) {
-         tryConvertFrostMetalPiece(player, stack);
+      int size = player.getInventory().getContainerSize();
+      for (int i = 0; i < size; i++) {
+         tryConvertFrostMetalPiece(player, player.getInventory().getItem(i));
       }
-
-      for (ItemStack stack : player.getInventory().armor) {
-         tryConvertFrostMetalPiece(player, stack);
+      for (EquipmentSlot slot : new EquipmentSlot[]{
+         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND
+      }) {
+         tryConvertFrostMetalPiece(player, player.getItemBySlot(slot));
       }
-
-      tryConvertFrostMetalPiece(player, player.getOffhandItem());
    }
 
    private static void tryConvertFrostMetalPiece(Player player, ItemStack stack) {
-      Type type;
+      ArmorType type;
       if (stack.is(ModItems.FROST_METAL_HELMET.get())) {
-         type = Type.HELMET;
+         type = ArmorType.HELMET;
       } else if (stack.is(ModItems.FROST_METAL_CHESTPLATE.get())) {
-         type = Type.CHESTPLATE;
+         type = ArmorType.CHESTPLATE;
       } else if (stack.is(ModItems.FROST_METAL_LEGGINGS.get())) {
-         type = Type.LEGGINGS;
+         type = ArmorType.LEGGINGS;
       } else {
          if (!stack.is(ModItems.FROST_METAL_BOOTS.get())) {
             return;
          }
 
-         type = Type.BOOTS;
+         type = ArmorType.BOOTS;
       }
 
       convertPiece(player, stack, type);
    }
 
-   private static void convertPiece(Player player, ItemStack stack, Type armorType) {
+   private static void convertPiece(Player player, ItemStack stack, ArmorType armorType) {
       ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
       if (!enchantments.isEmpty()) {
          ItemEnchantments convertedEnchs = stack.getOrDefault(ModComponents.MEANINGLESS_DATA.get(), MeaninglessData.EMPTY)
@@ -163,7 +163,8 @@ public class TranscendiumSet {
                );
             }
 
-            for (Entry entry : stack.getAttributeModifiers().modifiers()) {
+            ItemAttributeModifiers existing = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+            for (Entry entry : existing.modifiers()) {
                if (!entry.modifier().is(MEANINGLESS_ARMOR_ID) && !entry.modifier().is(MEANINGLESS_TOUGHNESS_ID)) {
                   builder.add(entry.attribute(), entry.modifier(), entry.slot());
                }
@@ -208,6 +209,6 @@ public class TranscendiumSet {
    }
 
    public static void load(CompoundTag data, UUID uuid) {
-      TRANSCENDIUM_PHASE_ENABLED.put(uuid, data.getBoolean("dingdongji:transcendium_phase"));
+      TRANSCENDIUM_PHASE_ENABLED.put(uuid, data.getBooleanOr("dingdongji:transcendium_phase", false));
    }
 }

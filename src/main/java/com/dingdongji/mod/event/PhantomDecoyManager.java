@@ -12,21 +12,22 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.animal.Dolphin;
-import net.minecraft.world.entity.animal.PolarBear;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.animal.goat.Goat;
-import net.minecraft.world.entity.monster.CaveSpider;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.spider.CaveSpider;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Spider;
-import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -91,7 +92,7 @@ public final class PhantomDecoyManager {
       if (player == null) {
          return false;
       }
-      if (player.level().isClientSide) {
+      if (player.level().isClientSide()) {
          return ClientViews.get().isPhantom(player);
       }
       return SESSIONS.containsKey(player.getUUID());
@@ -104,31 +105,31 @@ public final class PhantomDecoyManager {
    public static void toggle(ServerPlayer player) {
       if (SESSIONS.containsKey(player.getUUID())) {
          end(player, true);
-         player.displayClientMessage(
-            ModArmorSetHandler.actionMessage("幻影", "关", ChatFormatting.RED), true
+         player.sendOverlayMessage(
+            ModArmorSetHandler.actionMessage("幻影", "关", ChatFormatting.RED)
          );
          return;
       }
       start(player);
       // start 内部在未穿全套时仅提示、不注册会话；只有真正开启成功才报"开"
       if (SESSIONS.containsKey(player.getUUID())) {
-         player.displayClientMessage(
-            ModArmorSetHandler.actionMessage("幻影", "开", ChatFormatting.GREEN), true
+         player.sendOverlayMessage(
+            ModArmorSetHandler.actionMessage("幻影", "开", ChatFormatting.GREEN)
          );
       }
    }
 
    private static void start(ServerPlayer player) {
       if (!ModArmorSetHandler.hasFullSpectralSet(player)) {
-         player.displayClientMessage(
-            Component.literal("幻影需要穿戴全套幻灵盔甲").withStyle(ChatFormatting.RED), true
+         player.sendOverlayMessage(
+            Component.literal("幻影需要穿戴全套幻灵盔甲").withStyle(ChatFormatting.RED)
          );
          return;
       }
       ServerLevel level = (ServerLevel) player.level();
       PhantomDecoyEntity decoy = new PhantomDecoyEntity(ModEntities.PHANTOM_DECOY.get(), level);
       decoy.setOwner(player.getUUID());
-      decoy.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+      decoy.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
       decoy.anchorAt(player.getX(), player.getY(), player.getZ());
       // 最大生命值与玩家实时一致（含生命提升/饰品等修正后的最终值），再同步当前血量
       var ownerMaxHealth = player.getAttribute(Attributes.MAX_HEALTH);
@@ -138,7 +139,7 @@ public final class PhantomDecoyManager {
       }
       decoy.setHealth(player.getHealth());
       // Jade 等信息显示玩家自己的名字；不显示悬浮名牌
-      decoy.setCustomName(Component.literal(player.getGameProfile().getName()));
+      decoy.setCustomName(Component.literal(player.getGameProfile().name()));
       decoy.setCustomNameVisible(false);
       decoy.ddj$copyAppearance(player);
       List<net.minecraft.world.effect.MobEffectInstance> snapshot = new java.util.ArrayList<>();
@@ -183,7 +184,7 @@ public final class PhantomDecoyManager {
          decoy.discard();
       }
       if (teleport) {
-         player.teleportTo((ServerLevel) player.level(), x, y, z, java.util.EnumSet.noneOf(net.minecraft.world.entity.RelativeMovement.class), yaw, pitch);
+         player.teleportTo((ServerLevel) player.level(), x, y, z, java.util.Set.of(), yaw, pitch, false);
          // 移除幻影状态积累的动量与环境伤害源：传回落地不摔、不烧
          player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
          player.fallDistance = 0.0F;
@@ -209,7 +210,7 @@ public final class PhantomDecoyManager {
       }
       if (killSource != null) {
          // 替身被击杀：本体传回替身位置后随之死亡
-         player.hurt(killSource, Float.MAX_VALUE);
+         player.hurtServer((ServerLevel) player.level(), killSource, Float.MAX_VALUE);
       }
       player.setNoGravity(false);
       ModArmorSetHandler.syncAbilityState(player);
@@ -259,8 +260,8 @@ public final class PhantomDecoyManager {
    /** 幻影状态尝试跨维度：拦截。返回 true 表示已取消。 */
    public static boolean onTravelAttempt(Entity entity) {
       if (entity instanceof ServerPlayer player && SESSIONS.containsKey(player.getUUID())) {
-         player.displayClientMessage(
-            Component.literal("幻影状态下无法进入其他维度").withStyle(ChatFormatting.RED), true
+         player.sendOverlayMessage(
+            Component.literal("幻影状态下无法进入其他维度").withStyle(ChatFormatting.RED)
          );
          return true;
       }
@@ -358,8 +359,8 @@ public final class PhantomDecoyManager {
          if (attr != null) {
             damage = (float) attr.getValue();
          }
-         mob.swing(InteractionHand.MAIN_HAND);
-         decoy.hurt(mob.damageSources().mobAttack(mob), Math.max(1.0F, damage));
+         mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+         decoy.hurtServer(level, mob.damageSources().mobAttack(mob), Math.max(1.0F, damage));
          if (!decoy.isAlive()) {
             return;
          }
@@ -368,7 +369,7 @@ public final class PhantomDecoyManager {
 
    /** 中立生物不会主动攻击替身——末影人、僵尸猪灵、蜜蜂、蜘蛛等只在被激怒时才敌对。 */
    private static boolean isNeutralMob(Mob mob) {
-      return mob instanceof EnderMan
+      return mob instanceof Enderman
          || mob instanceof ZombifiedPiglin
          || mob instanceof Bee
          || mob instanceof Spider

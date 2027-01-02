@@ -3,7 +3,7 @@ package com.dingdongji.mod.integration.jei;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Block;
  * 收录本体全部带持续时间（温度等级会随时间冷却）的方块：
  * 钨块与下界合金块各自的 灼热/炽白/赤红/白热 四个温度等级。
  */
-public record TimeAnchorRecipe(ResourceLocation id, Block block) {
+public record TimeAnchorRecipe(Identifier id, Block block) {
 
    /** (材料, 四个温度等级)，顺序即 JEI 展示顺序。 */
    private static final String[][][] TEMPERATURE_BLOCKS = {
@@ -44,10 +44,10 @@ public record TimeAnchorRecipe(ResourceLocation id, Block block) {
       List<TimeAnchorRecipe> recipes = new ArrayList<>();
       for (String[][] group : TEMPERATURE_BLOCKS) {
          for (String[] parts : group) {
-            Block block = BuiltInRegistries.BLOCK.get(
-               ResourceLocation.fromNamespaceAndPath(parts[0], parts[1]));
+            Block block = BuiltInRegistries.BLOCK.getValue(
+               Identifier.fromNamespaceAndPath(parts[0], parts[1]));
             recipes.add(new TimeAnchorRecipe(
-               ResourceLocation.fromNamespaceAndPath("dingdongji", "time_anchor/" + parts[1]),
+               Identifier.fromNamespaceAndPath("dingdongji", "time_anchor/" + parts[1]),
                block
             ));
          }

@@ -1,14 +1,15 @@
 package com.dingdongji.mod.client.screen;
 
 import com.dingdongji.mod.inventory.JiAnvilMenu;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -16,9 +17,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
-   private static final ResourceLocation ANVIL_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/anvil.png");
-   private static final ResourceLocation TEXT_FIELD = ResourceLocation.withDefaultNamespace("container/anvil/text_field");
-   private static final ResourceLocation TEXT_FIELD_DISABLED = ResourceLocation.withDefaultNamespace("container/anvil/text_field_disabled");
+   private static final Identifier ANVIL_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/anvil.png");
+   private static final Identifier TEXT_FIELD = Identifier.withDefaultNamespace("container/anvil/text_field");
+   private static final Identifier TEXT_FIELD_DISABLED = Identifier.withDefaultNamespace("container/anvil/text_field_disabled");
    private final Player player;
    private EditBox name;
 
@@ -27,8 +28,8 @@ public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
       this.player = playerInventory.player;
    }
 
-   protected void init() {
-      super.init();
+   @Override
+   protected void subInit() {
       this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
       int i = (this.width - this.imageWidth) / 2;
       int j = (this.height - this.imageHeight) / 2;
@@ -36,27 +37,35 @@ public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
       this.name.setCanLoseFocus(false);
       this.name.setTextColor(-1);
       this.name.setTextColorUneditable(-1);
+      this.name.setInvertHighlightedTextColor(false);
       this.name.setBordered(false);
       this.name.setMaxLength(50);
       this.name.setResponder(this::onNameChanged);
       this.name.setValue("");
-      this.addWidget(this.name);
-      this.setInitialFocus(this.name);
-      this.name.setEditable(false);
+      this.addRenderableWidget(this.name);
+      this.name.setEditable(this.menu.getSlot(0).hasItem());
    }
 
-   public void resize(Minecraft minecraft, int width, int height) {
+   @Override
+   protected void setInitialFocus() {
+      this.setInitialFocus(this.name);
+   }
+
+   @Override
+   public void resize(int width, int height) {
       String string = this.name.getValue();
-      this.init(minecraft, width, height);
+      this.init(width, height);
       this.name.setValue(string);
    }
 
-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-      if (keyCode == 256 && this.minecraft != null && this.minecraft.player != null) {
+   @Override
+   public boolean keyPressed(KeyEvent event) {
+      if (event.isEscape() && this.minecraft != null && this.minecraft.player != null) {
          this.minecraft.player.closeContainer();
+         return true;
       }
 
-      return !this.name.keyPressed(keyCode, scanCode, modifiers) && !this.name.canConsumeInput() ? super.keyPressed(keyCode, scanCode, modifiers) : true;
+      return !this.name.keyPressed(event) && !this.name.canConsumeInput() ? super.keyPressed(event) : true;
    }
 
    private void onNameChanged(String name) {
@@ -73,30 +82,29 @@ public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
       }
    }
 
+   @Override
    public void containerTick() {
       super.containerTick();
    }
 
-   protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-      super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
-      ResourceLocation bg = this.menu.getSlot(0).getItem().isEmpty() ? TEXT_FIELD_DISABLED : TEXT_FIELD;
-      guiGraphics.blitSprite(bg, this.leftPos + 59, this.topPos + 20, 110, 16);
+   @Override
+   public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+      super.extractBackground(guiGraphics);
+      Identifier bg = this.menu.getSlot(0).getItem().isEmpty() ? TEXT_FIELD_DISABLED : TEXT_FIELD;
+      guiGraphics.blitSprite(GuiPipeline.TEXTURED, bg, this.leftPos + 59, this.topPos + 20, 110, 16);
    }
 
-   public void renderFg(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-      this.name.render(guiGraphics, mouseX, mouseY, partialTick);
-   }
-
-   protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-      super.renderLabels(guiGraphics, mouseX, mouseY);
+   @Override
+   protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+      super.extractLabels(guiGraphics);
       int cost = this.menu.getCost();
       if (cost > 0) {
-         int color = 8453920;
+         int color = 0xFF80FF20;
          Component component;
          if (this.menu.getSlot(2).hasItem()) {
             component = Component.translatable("container.repair.cost", cost);
             if (!this.menu.getSlot(2).mayPickup(this.player)) {
-               color = 16736352;
+               color = 0xFFFF6060;
             }
          } else {
             component = null;
@@ -105,14 +113,16 @@ public class JiAnvilScreen extends ItemCombinerScreen<JiAnvilMenu> {
          if (component != null) {
             int k = this.imageWidth - 8 - this.font.width(component) - 2;
             guiGraphics.fill(k - 2, 67, this.imageWidth - 8, 79, 1325400064);
-            guiGraphics.drawString(this.font, component, k, 69, color);
+            guiGraphics.text(this.font, component, k, 69, color);
          }
       }
    }
 
-   protected void renderErrorIcon(GuiGraphics guiGraphics, int x, int y) {
+   @Override
+   protected void extractErrorIcon(GuiGraphicsExtractor guiGraphics, int x, int y) {
    }
 
+   @Override
    public void slotChanged(AbstractContainerMenu containerToSend, int dataSlotIndex, ItemStack stack) {
       if (dataSlotIndex == 0) {
          this.name.setValue(stack.isEmpty() ? "" : stack.getHoverName().getString());

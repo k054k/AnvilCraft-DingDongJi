@@ -27,7 +27,7 @@ public class BeaconBlockClientTrackerMixin {
       net.minecraft.world.phys.BlockHitResult hitResult,
       CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir
    ) {
-      if (level.isClientSide) {
+      if (level.isClientSide()) {
          ClientBeaconTracker.record(pos);
       }
    }

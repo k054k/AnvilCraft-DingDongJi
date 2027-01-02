@@ -12,7 +12,6 @@ import com.dingdongji.mod.init.AddonItemGroups;
 import com.dingdongji.mod.init.ModEntities;
 import com.dingdongji.mod.init.ModParticles;
 import com.dingdongji.mod.init.ModRecipes;
-import com.dingdongji.mod.item.ModArmorMaterials;
 import com.dingdongji.mod.item.ModComponents;
 import com.dingdongji.mod.item.ModItems;
 import com.dingdongji.mod.network.ModNetwork;
@@ -20,7 +19,7 @@ import dev.anvilcraft.lib.v2.config.ConfigManager;
 import dev.anvilcraft.lib.v2.integration.IntegrationHook;
 import dev.anvilcraft.lib.v2.registrum.Registrum;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -48,7 +47,6 @@ public class KryptonMod {
       ModComponents.COMPONENTS.register(modEventBus);
       ModRecipes.RECIPE_TYPES.register(modEventBus);
       ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
-      ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
       ModMenuTypes.MENUS.register(modEventBus);
       // new
        AddonItemGroups.register(modEventBus);
@@ -76,6 +74,7 @@ public class KryptonMod {
       gameBus.addListener(com.dingdongji.mod.event.ModEndGatewayHandler::onEntityTravelToDimension);
       gameBus.addListener(com.dingdongji.mod.event.ModEndGatewayHandler::onEntityJoinLevel);
       gameBus.addListener(ModRecipeHandler::onServerStarted);
+      gameBus.addListener(ModRecipeHandler::onDatapackSync);
       gameBus.addListener(com.dingdongji.mod.event.ModEvents::onJiAnvilPlaced);
       gameBus.addListener(com.dingdongji.mod.event.ModEvents::onBeamLockedBlockUse);
       gameBus.addListener(com.dingdongji.mod.event.ModEvents::onServerTick);
@@ -98,7 +97,7 @@ public class KryptonMod {
       event.enqueueWork(com.dingdongji.mod.anvil.SupercooledTranscendiumBehavior::register);
    }
     // n
-    public static ResourceLocation of(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier of(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

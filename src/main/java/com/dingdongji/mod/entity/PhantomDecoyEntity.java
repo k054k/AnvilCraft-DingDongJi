@@ -17,6 +17,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.EntityDataSerializers;
 
@@ -29,8 +30,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
  * 传回后本体血量 = 替身剩余血量；血量归零时死亡，本体随之死亡。
  */
 public class PhantomDecoyEntity extends PathfinderMob {
-   private static final net.minecraft.network.syncher.EntityDataAccessor<Optional<UUID>> OWNER =
-      SynchedEntityData.defineId(PhantomDecoyEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+   private static final net.minecraft.network.syncher.EntityDataAccessor<String> OWNER =
+      SynchedEntityData.defineId(PhantomDecoyEntity.class, EntityDataSerializers.STRING);
 
    public PhantomDecoyEntity(EntityType<? extends PathfinderMob> type, Level level) {
       super(type, level);
@@ -52,15 +53,23 @@ public class PhantomDecoyEntity extends PathfinderMob {
    @Override
    protected void defineSynchedData(SynchedEntityData.Builder builder) {
       super.defineSynchedData(builder);
-      builder.define(OWNER, Optional.empty());
+      builder.define(OWNER, "");
    }
 
    public void setOwner(UUID owner) {
-      this.entityData.set(OWNER, Optional.ofNullable(owner));
+      this.entityData.set(OWNER, owner == null ? "" : owner.toString());
    }
 
    public UUID getOwner() {
-      return this.entityData.get(OWNER).orElse(null);
+      String raw = this.entityData.get(OWNER);
+      if (raw == null || raw.isEmpty()) {
+         return null;
+      }
+      try {
+         return UUID.fromString(raw);
+      } catch (IllegalArgumentException ignored) {
+         return null;
+      }
    }
 
    /** 出生位置与朝向初始化（位置不再锁定：替身正常受重力下坠、落地）。 */
@@ -79,7 +88,7 @@ public class PhantomDecoyEntity extends PathfinderMob {
       // 不随幻影状态玩家转动镜头，也不播放摆臂/抬头等任何动作。
       // 服务端以 anchorAt 定格的 finalYaw 为准；客户端以服务端同步来的
       // 朝向为准（两者相等），此后不再变化。
-      float yaw = this.level().isClientSide ? this.getYRot() : this.finalYaw;
+      float yaw = this.level().isClientSide() ? this.getYRot() : this.finalYaw;
       this.setYRot(yaw);
       this.yRotO = yaw;
       this.setXRot(0.0F);
@@ -89,43 +98,32 @@ public class PhantomDecoyEntity extends PathfinderMob {
       this.yBodyRot = yaw;
       this.yBodyRotO = yaw;
       this.walkAnimation.setSpeed(0.0F);
-      this.attackAnim = 0.0F;
-      this.oAttackAnim = 0.0F;
       this.setSpeed(0.0F);
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          UUID owner = this.getOwner();
          if (owner == null || !PhantomDecoyManager.sessionExists(owner)) {
-            // 所属幻影状态已结束（下线/死亡/重载后无主）
             this.discard();
          }
       }
    }
 
    @Override
-   public boolean hurt(DamageSource source, float amount) {
-      if (this.level().isClientSide || amount <= 0.0F) {
+   public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+      if (amount <= 0.0F) {
          return true;
       }
       if (source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.GENERIC_KILL)) {
          return false;
       }
-      // 受伤反馈（红闪/声音），不击退（位置锚定）
-      if (this.level() instanceof ServerLevel serverLevel) {
-         serverLevel.broadcastEntityEvent(this, (byte) 2);
-         this.playHurtSound(source);
-      }
-      // 创造模式：替身无敌（实时跟随主人当前模式）
+      serverLevel.broadcastEntityEvent(this, (byte) 2);
+      this.playHurtSound(source);
       UUID ownerId = this.getOwner();
       Player owner = ownerId == null ? null : this.ownerPlayer(ownerId);
       if (owner != null && owner.isCreative()) {
          return true;
       }
-      // 玩家攻击者：遵循 PVP 游戏规则与队伍关系——
-      // 服务器关闭 PVP，或攻击者与主人同队（或同队联盟）时，替身不可被攻击；
-      // 但替身主人本人除外：等同自伤，不受 PVP/队伍限制，可正常打自己的替身
-      if (source.getEntity() instanceof Player attacker && this.level() instanceof ServerLevel serverLevel
-            && !attacker.getUUID().equals(ownerId)) {
-         if (!serverLevel.getServer().isPvpAllowed()) {
+      if (source.getEntity() instanceof Player attacker && !attacker.getUUID().equals(ownerId)) {
+         if (!serverLevel.isPvpAllowed()) {
             return true;
          }
          var ownerTeam = owner == null ? null : owner.getTeam();
@@ -133,16 +131,11 @@ public class PhantomDecoyEntity extends PathfinderMob {
             return true;
          }
       }
-      // 真实血量池：直接扣自身血量，归零走原版死亡流程（由幻影管理器
-      // 监听替身死亡并让本体传回同死）
       float newHealth = this.getHealth() - amount;
       this.setHealth(Math.max(0.0F, newHealth));
       if (this.isDeadOrDying()) {
-         // 血量池归零：本体传回替身位置并随之死亡（同伤害源）
          this.die(source);
       } else {
-         // 受伤即还原：本体立即传回替身位置（该次伤害由血量池结算，
-         // 传回后本体血量 = 替身剩余血量，动量/药水按快照清理）
          PhantomDecoyManager.onDecoyHurt(this);
       }
       return true;
@@ -151,7 +144,7 @@ public class PhantomDecoyEntity extends PathfinderMob {
    @Override
    public void die(DamageSource source) {
       super.die(source);
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          PhantomDecoyManager.onDecoyDeath(this, source);
       }
    }
@@ -198,7 +191,7 @@ public class PhantomDecoyEntity extends PathfinderMob {
    }
 
    @Override
-   protected boolean shouldDropLoot() {
+   protected boolean shouldDropLoot(ServerLevel level) {
       return false;
    }
 
@@ -207,7 +200,7 @@ public class PhantomDecoyEntity extends PathfinderMob {
    }
 
    @Override
-   public boolean save(CompoundTag tag) {
+   public boolean save(ValueOutput output) {
       return false;
    }
 

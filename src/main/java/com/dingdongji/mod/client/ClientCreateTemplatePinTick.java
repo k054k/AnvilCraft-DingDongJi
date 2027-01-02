@@ -23,7 +23,7 @@ public final class ClientCreateTemplatePinTick {
    @SubscribeEvent
    public static void onClientTick(ClientTickEvent.Post event) {
       Minecraft minecraft = Minecraft.getInstance();
-      Object menu = minecraft.screen instanceof AbstractContainerScreen<?> screen ? screen.getMenu() : null;
+      Object menu = minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen ? screen.getMenu() : null;
       CreateTemplatePinOrder.tick(menu);
    }
 }

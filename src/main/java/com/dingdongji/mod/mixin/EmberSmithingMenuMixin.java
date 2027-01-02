@@ -6,7 +6,7 @@ import com.dingdongji.mod.item.component.CreateTemplateMode;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,8 +31,8 @@ public abstract class EmberSmithingMenuMixin {
    private boolean redirectIsHolder(ItemStack stack, Holder<Item> holder) {
       boolean original = stack.getItem() == holder.value();
       if (!original) {
-         ResourceLocation holderId = BuiltInRegistries.ITEM.getKey(holder.value());
-         if (holderId.equals(ResourceLocation.parse("anvilcraft:eight_to_one_smithing_template")) && ModItems.isCreateTemplate(stack)) {
+         Identifier holderId = BuiltInRegistries.ITEM.getKey(holder.value());
+         if (holderId.equals(Identifier.parse("anvilcraft:eight_to_one_smithing_template")) && ModItems.isCreateTemplate(stack)) {
             CreateTemplateMode mode = (CreateTemplateMode)stack.get((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get());
             if (mode != null && "delta".equals(mode.mode())) {
                return true;

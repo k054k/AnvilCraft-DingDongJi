@@ -9,7 +9,7 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import snownee.jade.api.IBlockComponentProvider;
 
 /**
@@ -22,19 +22,28 @@ import snownee.jade.api.IBlockComponentProvider;
  *
  * <p>客户端侧：读 {@code ddj_duration} 整秒显示，标点沿用本体（45" / 1'05）。
  */
-public final class SupercooledDurationProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public final class SupercooledDurationProvider implements IBlockComponentProvider {
    public static final SupercooledDurationProvider INSTANCE = new SupercooledDurationProvider();
+   public static final IServerDataProvider<BlockAccessor> DATA_PROVIDER = new ServerData();
 
+   private static final Identifier UID = Identifier.fromNamespaceAndPath("dingdongji", "supercooled_duration");
    private static final MutableComponent MINUTE_MARK = Component.literal("'").withStyle(ChatFormatting.GRAY);
    private static final MutableComponent SECOND_MARK = Component.literal("\"").withStyle(ChatFormatting.GRAY);
 
    private SupercooledDurationProvider() {
    }
 
-   @Override
-   public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-      int seconds = accessor.getBlockState().getValue(SupercooledFrostMetalBlock.FROST_SECONDS);
-      data.putInt("ddj_duration", seconds * 20);
+   private static final class ServerData implements IServerDataProvider<BlockAccessor> {
+      @Override
+      public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+         int seconds = accessor.getBlockState().getValue(SupercooledFrostMetalBlock.FROST_SECONDS);
+         data.putInt("ddj_duration", seconds * 20);
+      }
+
+      @Override
+      public Identifier getUid() {
+         return UID;
+      }
    }
 
    @Override
@@ -45,12 +54,12 @@ public final class SupercooledDurationProvider implements IBlockComponentProvide
          Component.translatable("tooltip.dingdongji.heat.tier.supercooled")
       ));
       CompoundTag data = accessor.getServerData();
-      if (data.contains("ddj_duration")) {
+      data.getInt("ddj_duration").ifPresent(ticks ->
          tooltip.add(Component.translatable(
             "tooltip.anvilcraft.heat.duration",
-            buildWholeSeconds(data.getInt("ddj_duration"))
-         ));
-      }
+            buildWholeSeconds(ticks)
+         ))
+      );
    }
 
    /**
@@ -77,7 +86,7 @@ public final class SupercooledDurationProvider implements IBlockComponentProvide
    }
 
    @Override
-   public ResourceLocation getUid() {
-      return ResourceLocation.fromNamespaceAndPath("dingdongji", "supercooled_duration");
+   public Identifier getUid() {
+      return Identifier.fromNamespaceAndPath("dingdongji", "supercooled_duration");
    }
 }
