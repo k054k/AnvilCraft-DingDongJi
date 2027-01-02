@@ -16,6 +16,13 @@ Requires AnvilCraft as dependency.
 '''
 
 [[dependencies.${mod_id}]]
+modId = "anvillib"
+type = "required"
+versionRange = "[2.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
 modId = "anvilcraft"
 type = "required"
 versionRange = "[1.6,1.7)"
