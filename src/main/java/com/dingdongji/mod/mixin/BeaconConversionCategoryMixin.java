@@ -15,7 +15,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -67,15 +67,15 @@ public abstract class BeaconConversionCategoryMixin {
       }
       if (r.anvilTriggered) {
          builder.addSlot(RecipeIngredientRole.INPUT, 48, 8)
-            .addItemStack(r.ingot)
+            .add(r.ingot)
             .addRichTooltipCallback((slotView, tooltip) -> tooltip.add(
                Component.translatable("tooltip.dingdongji.jei.beacon_conversion.anvil")
                   .withStyle(ChatFormatting.GRAY)));
       }
       builder.addSlot(RecipeIngredientRole.INPUT, 10, 92)
-         .addItemStack(Blocks.BEACON.asItem().getDefaultInstance());
-      builder.addSlot(RecipeIngredientRole.CATALYST, 10, 110)
-         .addItemStack(r.base)
+         .add(Blocks.BEACON.asItem().getDefaultInstance());
+      builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 10, 110)
+         .add(r.base)
          .addRichTooltipCallback((slotView, tooltip) -> {
             if (!r.anvilTriggered) {
                tooltip.add(Component.translatable("tooltip.dingdongji.jei.beacon_conversion.auto")
@@ -84,18 +84,18 @@ public abstract class BeaconConversionCategoryMixin {
          });
       // 概率显示与本体完全同款：ChanceItemStack 数量 + NumberProvider 概率 tooltip
       var outputSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 130, 96);
-      outputSlot.addItemStack(r.result);
+      outputSlot.add(r.result);
       JeiRecipeUtil.addTooltips(
          outputSlot,
-         r.corruptedBeaconOutput.stack().getCount(),
+         r.corruptedBeaconOutput.stack().count(),
          r.corruptedBeaconOutput.count()
       );
       if (r.chance < 1.0F) {
          var failSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 112, 96);
-         failSlot.addItemStack(Blocks.BEACON.asItem().getDefaultInstance());
+         failSlot.add(Blocks.BEACON.asItem().getDefaultInstance());
          JeiRecipeUtil.addTooltips(
             failSlot,
-            r.beaconOutput.stack().getCount(),
+            r.beaconOutput.stack().count(),
             r.beaconOutput.count()
          );
       }
@@ -103,9 +103,9 @@ public abstract class BeaconConversionCategoryMixin {
    }
 
    @Inject(method = "draw(Ldev/dubhe/anvilcraft/integration/jei/recipe/BeaconConversionRecipe;"
-      + "Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;Lnet/minecraft/client/gui/GuiGraphics;DD)V",
+      + "Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;Lnet/minecraft/client/gui/GuiGraphicsExtractor;DD)V",
       at = @At("HEAD"), cancellable = true)
-   private void ddj$draw(BeaconConversionRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics gui,
+   private void ddj$draw(BeaconConversionRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor gui,
       double mouseX, double mouseY, CallbackInfo ci) {
       if (!(recipe instanceof DdjBeaconConversionRecipe r)) {
          return;
@@ -118,7 +118,7 @@ public abstract class BeaconConversionCategoryMixin {
          }
       }
       if (levelLike != null) {
-         RenderSupport.renderLevelLike(levelLike, gui, 84, 54, 90.0F);
+         RenderSupport.renderLevelLikeAt(levelLike, gui, 84, 54, 90, 0);
       }
       this.slotDefault.draw(gui, 47, 7);
       this.slotDefault.draw(gui, 9, 109);

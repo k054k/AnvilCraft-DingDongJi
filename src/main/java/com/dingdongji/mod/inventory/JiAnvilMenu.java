@@ -29,7 +29,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments.Mutable;
-import net.neoforged.neoforge.common.CommonHooks;
 
 public class JiAnvilMenu extends AnvilMenu {
    private static final float DOUBLE_CHANCE = 0.1F;
@@ -51,7 +50,7 @@ public class JiAnvilMenu extends AnvilMenu {
    }
 
    private static String doubleCacheKey(UUID uuid, ItemStack left, ItemStack right, Holder<Enchantment> holder, int level) {
-      String enchId = holder.unwrapKey().map(k -> k.location().toString()).orElse("unknown");
+      String enchId = holder.unwrapKey().map(k -> k.identifier().toString()).orElse("unknown");
       return uuid.toString()
          + "|"
          + left.getItem().hashCode()
@@ -119,7 +118,8 @@ public class JiAnvilMenu extends AnvilMenu {
       clearDoubleCache(player.getUUID());
    }
 
-   public void createResult() {
+   @Override
+   protected void createResultInternal() {
       ItemStack inputLeft = this.inputSlots.getItem(0);
       ItemStack inputRight = this.inputSlots.getItem(1);
       this.costData().set(1);
@@ -141,9 +141,6 @@ public class JiAnvilMenu extends AnvilMenu {
             + (long) inputRight.getOrDefault(DataComponents.REPAIR_COST, 0).intValue();
          this.repairItemCountCost = 0;
          boolean hasStoredEnchantmentsOnInput2 = false;
-         if (!CommonHooks.onAnvilChange(this, inputLeft, inputRight, this.resultSlots, this.itemName(), repairCost, this.player)) {
-            return;
-         }
 
          ChatFormatting extraFormat = null;
          if (inputRight.is(Items.NAME_TAG) && !inputLeft.isEmpty()) {
@@ -170,7 +167,7 @@ public class JiAnvilMenu extends AnvilMenu {
             extraFormat = ChatFormatting.getByCode(format.substring(1, 2).charAt(0));
          } else if (!inputRight.isEmpty()) {
             hasStoredEnchantmentsOnInput2 = inputRight.has(DataComponents.STORED_ENCHANTMENTS);
-            if (inputLeftCopy.isDamageableItem() && inputLeftCopy.getItem().isValidRepairItem(inputLeft, inputRight)) {
+            if (inputLeftCopy.isDamageableItem() && inputLeftCopy.isValidRepairItem(inputRight)) {
                int damage = Math.min(inputLeftCopy.getDamageValue(), inputLeftCopy.getMaxDamage() / 4);
                if (damage <= 0) {
                   this.resultSlots.setItem(0, ItemStack.EMPTY);
@@ -330,11 +327,11 @@ public class JiAnvilMenu extends AnvilMenu {
             inputLeftCopy.remove(DataComponents.CUSTOM_NAME);
          }
 
-         if (hasStoredEnchantmentsOnInput2 && !inputLeftCopy.isBookEnchantable(inputRight)) {
+         if (hasStoredEnchantmentsOnInput2 && !EnchantmentHelper.canStoreEnchantments(inputLeftCopy)) {
             inputLeftCopy = ItemStack.EMPTY;
          }
 
-         int damagexx = (int)Mth.clamp(repairCost + (long)totalCost, 0L, 2147483647L);
+         int damagexx = (int)Math.clamp(repairCost + (long)totalCost, 0L, 2147483647L);
          this.costData().set(damagexx);
          if (totalCost <= 0) {
             inputLeftCopy = ItemStack.EMPTY;

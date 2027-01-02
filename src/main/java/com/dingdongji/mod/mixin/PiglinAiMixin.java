@@ -2,6 +2,7 @@ package com.dingdongji.mod.mixin;
 
 import com.dingdongji.mod.item.ModItems;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.List;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.item.ItemStack;
@@ -21,11 +22,11 @@ public abstract class PiglinAiMixin {
    private static final int DINGDONGJI_BARTER_TIMES = 36;
 
    @Inject(method = "getBarterResponseItems", at = @At("RETURN"), cancellable = true)
-   private static void dingdongji$amplifyBarter(Piglin piglin, CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir) {
+   private static void dingdongji$amplifyBarter(Piglin piglin, CallbackInfoReturnable<List<ItemStack>> cir) {
       if (!piglin.getOffhandItem().is(ModItems.ENCHANTED_HEAVY_GOLD_BLOCK.get())) {
          return;
       }
-      ObjectArrayList<ItemStack> original = cir.getReturnValue();
+      List<ItemStack> original = cir.getReturnValue();
       ObjectArrayList<ItemStack> amplified = new ObjectArrayList<>(original.size() * DINGDONGJI_BARTER_TIMES);
       for (ItemStack stack : original) {
          for (int i = 0; i < DINGDONGJI_BARTER_TIMES; i++) {

@@ -9,11 +9,7 @@
           "name": "dingdongji:supercooled_frost_metal_block"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": { "type": "minecraft:survives_explosion" }
     }
   ]
 }

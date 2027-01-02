@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "com.dingdongji.mod.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "mixins": [
     "AdjacentSmithingMenuMixin",
@@ -30,6 +30,7 @@
     "PlayerMixin",
     "PocketInventoryMixin",
     "RoyalGrindstoneMenuMixin",
+    "RoyalSmithingMenuMixin",
     "SmithingMenuMixin",
     "SmithingTemplateUsableMixin",
     "SmithingTransformRecipeMixin",
@@ -41,17 +42,19 @@
     "BeaconConversionCategoryMixin",
     "BeaconConversionRegisterMixin",
     "ClientChunkGlintTrackMixin",
+    "EquipmentLayerRendererMixin",
     "FireOverlayMixin",
     "FogRendererMixin",
     "GuiOverlaysMixin",
     "HumanoidArmorLayerRenderTypeMixin",
+    "LavaFogEnvironmentMixin",
     "LightTextureNightVisionMixin",
     "LivingEntityRendererAccessor",
     "NightVisionScaleMixin",
     "PhantomArmMixin",
-    "PlayerModelAccessor",
     "SmithingScreensMixin",
     "client.BeaconBlockClientTrackerMixin",
-    "client.BeaconConfirmButtonMixin"
+    "client.BeaconConfirmButtonMixin",
+    "client.BlockEntityRenderersMixin"
   ]
 }

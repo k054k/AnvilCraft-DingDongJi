@@ -4,9 +4,9 @@ import com.dingdongji.mod.block.ModBlocks;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,8 +34,8 @@ public class BeaconBaseHelper {
    /** 本体附魔金块。 */
    public static Block enchantedGoldBlock() {
       if (enchantedGoldBlock == null) {
-         enchantedGoldBlock = BuiltInRegistries.BLOCK.get(
-            ResourceLocation.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block")
+         enchantedGoldBlock = BuiltInRegistries.BLOCK.getValue(
+            Identifier.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block")
          );
       }
       return enchantedGoldBlock;
@@ -44,8 +44,8 @@ public class BeaconBaseHelper {
    /** 本体诅咒金块。 */
    public static Block cursedGoldBlock() {
       if (cursedGoldBlock == null) {
-         cursedGoldBlock = BuiltInRegistries.BLOCK.get(
-            ResourceLocation.fromNamespaceAndPath("anvilcraft", "cursed_gold_block")
+         cursedGoldBlock = BuiltInRegistries.BLOCK.getValue(
+            Identifier.fromNamespaceAndPath("anvilcraft", "cursed_gold_block")
          );
       }
       return cursedGoldBlock;
@@ -54,8 +54,8 @@ public class BeaconBaseHelper {
    /** 本体腐化信标。 */
    public static Block corruptedBeacon() {
       if (corruptedBeacon == null) {
-         corruptedBeacon = BuiltInRegistries.BLOCK.get(
-            ResourceLocation.fromNamespaceAndPath("anvilcraft", "corrupted_beacon")
+         corruptedBeacon = BuiltInRegistries.BLOCK.getValue(
+            Identifier.fromNamespaceAndPath("anvilcraft", "corrupted_beacon")
          );
       }
       return corruptedBeacon;
@@ -219,18 +219,16 @@ public class BeaconBaseHelper {
       return 140 - 20 * layers;
    }
 
-   /** 与铭化信标渲染器扫描条件一致；返回第一个遮光（或白名单）方块的 Y，无遮挡时为建筑上限。 */
    public static int scanBeamTop(Level level, BlockPos pos) {
-      int maxY = level.getMaxBuildHeight();
+      int maxY = level.getMaxY();
       BlockPos.MutableBlockPos cursor = pos.above().mutable();
       while (cursor.getY() <= maxY) {
          BlockState state = level.getBlockState(cursor);
-         // 时定白名单方块可能不遮光（如过冷浮霜金属块 noOcclusion），直接命中
          if (BeamLockTracker.isAnchorable(state)) {
             return cursor.getY();
          }
          if (state.getBeaconColorMultiplier(level, cursor, pos) == null
-            && state.getLightBlock(level, cursor) >= 15
+            && state.getLightDampening() >= 15
             && !state.is(Blocks.BEDROCK)) {
             return cursor.getY();
          }
@@ -239,27 +237,20 @@ public class BeaconBaseHelper {
       return maxY;
    }
 
-   /**
-    * 将普通信标转化为铭化信标：替换方块、转晴，并播放附魔符文被吸入的转化粒子。
-    */
    public static void convertToAnchored(ServerLevel level, BlockPos pos) {
       dev.dubhe.anvilcraft.util.TriggerUtil.convertBeacon(level, pos);
       level.setBlockAndUpdate(pos, ModBlocks.ANCHORED_BEACON.get().defaultBlockState());
-      if (level.getServer().getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).get()) {
-         level.setWeatherParameters(ServerLevel.RAIN_DURATION.sample(level.getRandom()), 0, false, false);
+      if (level.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
+         level.getServer().setWeatherParameters(ServerLevel.RAIN_DURATION.sample(level.getRandom()), 0, false, false);
       }
       BeaconConversionFx.spawn(level, pos);
    }
 
-   /**
-    * 将普通信标转化为腐化信标：与本体 BeaconMenuMixin 掷骰成功后的流程逐行一致
-    * （进度触发 TriggerUtil#convertBeacon → 替换方块 → 雷暴天气）。
-    */
    public static void convertToCorrupted(ServerLevel level, BlockPos pos) {
       dev.dubhe.anvilcraft.util.TriggerUtil.convertBeacon(level, pos);
       level.setBlockAndUpdate(pos, corruptedBeacon().defaultBlockState());
-      if (level.getServer().getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).get()) {
-         level.setWeatherParameters(
+      if (level.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
+         level.getServer().setWeatherParameters(
             0, ServerLevel.THUNDER_DURATION.sample(level.getRandom()), true, true
          );
       }

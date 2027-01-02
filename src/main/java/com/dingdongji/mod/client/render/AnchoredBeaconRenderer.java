@@ -2,20 +2,26 @@ package com.dingdongji.mod.client.render;
 
 import com.dingdongji.mod.block.ModBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.dubhe.anvilcraft.client.init.ModRenderTypes;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.blockentity.state.BeaconRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,79 +29,118 @@ import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 铭化信标光柱渲染器：替换原版信标方块实体渲染器（原版信标委托给原版
- * BeaconRenderer，行为不变）。
- *
- * 原版信标被遮挡时 beamSections 清空、光柱整根消失；这里对铭化信标复刻
- * 腐化信标的锥体光柱（CorruptedBeaconRenderer 同款几何与层叠参数），高度
- * 改为渲染时向上扫描第一个遮光方块（扫描条件与腐化信标 tick 一致：染色
- * 玻璃/透光方块放行，基岩放行，否则顶到建筑上限），被遮挡时锥体只变短
- * 不消失。光柱为纯色顶点着色（无贴图）：核心偏白色，边缘辉光泛金色。
- *
- * 光柱存在条件与转化条件一致：正下方一层 3×3 全为附魔重质金块。
+ * {@link BeaconRenderer}，行为不变）。
  */
-public class AnchoredBeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
+public class AnchoredBeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity, AnchoredBeaconRenderer.AnchoredBeaconRenderState> {
    /** 光柱核心：偏白色。 */
    private static final float CORE_R = 1.00F;
    private static final float CORE_G = 1.00F;
    private static final float CORE_B = 0.95F;
-   /** 光柱边缘辉光：金色。JEI 中通过 scale=0.65 收窄辉光层保持尖体观感，
-    *  世界内保持金色外边缘。 */
+   /** 光柱边缘辉光：金色。 */
    private static final float GLOW_R = 1.00F;
    private static final float GLOW_G = 0.85F;
    private static final float GLOW_B = 0.30F;
    /** 玻璃罩：黄偏紫。 */
-   private static final float GLASS_R = 1.00F;
-   private static final float GLASS_G = 0.75F;
-   private static final float GLASS_B = 0.82F;
-   private static final float GLASS_A = 0.30F;
+   private static final int GLASS_COLOR = ARGB.colorFromFloat(0.30F, 1.00F, 0.75F, 0.82F);
    private static final int GLOW_LAYERS = 4;
    private static Block enchantedGold;
 
-   private final BeaconRenderer vanilla;
-   private final BlockRenderDispatcher blockRenderer;
+   private final BeaconRenderer<BeaconBlockEntity> vanilla;
    private final BlockState glassState;
 
    public AnchoredBeaconRenderer(BlockEntityRendererProvider.Context context) {
-      this.vanilla = new BeaconRenderer(context);
-      this.blockRenderer = context.getBlockRenderDispatcher();
-      this.glassState = Blocks.WHITE_CONCRETE.defaultBlockState();
+      this.vanilla = new BeaconRenderer<>();
+      this.glassState = Blocks.CONCRETE.white().defaultBlockState();
    }
 
    @Override
-   public void render(BeaconBlockEntity beacon, float partialTick, PoseStack pose, MultiBufferSource buffers, int packedLight, int packedOverlay) {
-      if (!beacon.getBlockState().is(ModBlocks.ANCHORED_BEACON.get())) {
-         this.vanilla.render(beacon, partialTick, pose, buffers, packedLight, packedOverlay);
-         return;
-      }
-      // 玻璃罩为铭化信标方块的外观组成：无论是否有附魔金底座（是否激活）
-      // 都常驻渲染；底座只决定光柱与恢复/锁定等激活效果。
-      renderGlassOverlay(pose, buffers, packedLight, packedOverlay);
-      Level level = beacon.getLevel();
-      if (level == null || !hasEnchantedGoldBase(level, beacon.getBlockPos())) {
-         return;
-      }
-      BlockPos pos = beacon.getBlockPos();
-      float height = scanBeamTop(level, pos) - pos.getY() - 0.5F;
-      renderBeam(buffers.getBuffer(ModRenderTypes.CORRUPTED_BEACON_BEAM), pose.last(), 0.5F, 0.5F, 0.5F, height);
+   public AnchoredBeaconRenderState createRenderState() {
+      return new AnchoredBeaconRenderState();
    }
 
-   /** 复刻腐化信标的玻璃罩：白混凝土模型 + 半透明黄偏紫顶点色（同 BEACON_GLASS 渲染类型）。 */
-   private void renderGlassOverlay(PoseStack pose, MultiBufferSource buffers, int packedLight, int packedOverlay) {
-      BakedModel glassModel = blockRenderer.getBlockModel(glassState);
-      pose.pushPose();
-      pose.translate(0.005F, 0.005F, 0.005F);
-      pose.scale(0.99F, 0.99F, 0.99F);
-      VertexConsumer buffer = buffers.getBuffer(ModRenderTypes.BEACON_GLASS);
-      for (Direction direction : Direction.values()) {
-         for (BakedQuad quad : glassModel.getQuads(glassState, direction, RandomSource.create(), ModelData.EMPTY, null)) {
-            buffer.putBulkData(pose.last(), quad, GLASS_R, GLASS_G, GLASS_B, GLASS_A, packedLight, packedOverlay);
+   @Override
+   public void extractRenderState(
+      BeaconBlockEntity beacon,
+      AnchoredBeaconRenderState state,
+      float partialTicks,
+      Vec3 cameraPosition,
+      ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
+   ) {
+      BlockEntityRenderer.super.extractRenderState(beacon, state, partialTicks, cameraPosition, breakProgress);
+      boolean anchored = beacon.getBlockState().is(ModBlocks.ANCHORED_BEACON.get());
+      state.anchored = anchored;
+      if (!anchored) {
+         this.vanilla.extractRenderState(beacon, state, partialTicks, cameraPosition, breakProgress);
+         state.glassQuads = List.of();
+         state.hasBase = false;
+         state.beamHeight = 0.0F;
+         return;
+      }
+
+      List<BakedQuad> quads = new ArrayList<>();
+      Minecraft client = Minecraft.getInstance();
+      Level level = beacon.getLevel();
+      if (client.level != null && level != null) {
+         var model = client.getModelManager().getBlockStateModelSet().get(this.glassState);
+         List<BlockStateModelPart> parts = new ArrayList<>();
+         model.collectParts(client.level, beacon.getBlockPos(), this.glassState, client.level.getRandom(), parts);
+         for (BlockStateModelPart part : parts) {
+            for (Direction direction : Direction.values()) {
+               quads.addAll(part.getQuads(direction));
+            }
          }
       }
-      pose.popPose();
+      state.glassQuads = List.copyOf(quads);
+
+      if (level != null && hasEnchantedGoldBase(level, beacon.getBlockPos())) {
+         state.hasBase = true;
+         BlockPos pos = beacon.getBlockPos();
+         state.beamHeight = (float) (scanBeamTop(level, pos) - pos.getY()) - 0.5F;
+      } else {
+         state.hasBase = false;
+         state.beamHeight = 0.0F;
+      }
+   }
+
+   @Override
+   public void submit(
+      AnchoredBeaconRenderState state,
+      PoseStack pose,
+      SubmitNodeCollector collector,
+      CameraRenderState camera
+   ) {
+      if (!state.anchored) {
+         this.vanilla.submit(state, pose, collector, camera);
+         return;
+      }
+      if (!state.glassQuads.isEmpty()) {
+         int light = state.lightCoords;
+         pose.pushPose();
+         pose.translate(0.005F, 0.005F, 0.005F);
+         pose.scale(0.99F, 0.99F, 0.99F);
+         collector.submitCustomGeometry(pose, ModRenderTypes.BEACON_GLASS, (last, consumer) -> {
+            QuadInstance instance = new QuadInstance();
+            instance.setColor(GLASS_COLOR);
+            instance.setLightCoords(light);
+            for (BakedQuad quad : state.glassQuads) {
+               consumer.putBakedQuad(last, quad, instance);
+            }
+         });
+         pose.popPose();
+      }
+      if (!state.hasBase || state.beamHeight <= 0.0F) {
+         return;
+      }
+      float height = state.beamHeight;
+      collector.submitCustomGeometry(
+         pose,
+         ModRenderTypes.CORRUPTED_BEACON_BEAM,
+         (last, consumer) -> renderBeam(consumer, last, 0.5F, 0.5F, 0.5F, height)
+      );
    }
 
    private static boolean hasEnchantedGoldBase(Level level, BlockPos pos) {
@@ -114,18 +159,18 @@ public class AnchoredBeaconRenderer implements BlockEntityRenderer<BeaconBlockEn
    /** 本体附魔金块（懒加载缓存，客户端使用时注册表已冻结）。 */
    private static Block enchantedGoldBlock() {
       if (enchantedGold == null) {
-         enchantedGold = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block"));
+         enchantedGold = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block"));
       }
       return enchantedGold;
    }
 
    private static int scanBeamTop(Level level, BlockPos pos) {
-      int maxY = level.getMaxBuildHeight();
+      int maxY = level.getMaxY();
       BlockPos.MutableBlockPos cursor = pos.above().mutable();
       while (cursor.getY() <= maxY) {
          BlockState state = level.getBlockState(cursor);
          if (state.getBeaconColorMultiplier(level, cursor, pos) == null
-            && state.getLightBlock(level, cursor) >= 15
+            && state.getLightDampening() >= 15
             && !state.is(Blocks.BEDROCK)) {
             return cursor.getY();
          }
@@ -134,13 +179,12 @@ public class AnchoredBeaconRenderer implements BlockEntityRenderer<BeaconBlockEn
       return maxY;
    }
 
-   /** 与腐化信标一致：4 层辉光由外到内 + 1 层核心，顶点上乘 topAlphaFactor 在柱顶淡出。
-    *  scale 缩小辉光层宽度（本体 JEI 用 0.65，世界内为 1.0）。 */
+   /** 与腐化信标一致：4 层辉光由外到内 + 1 层核心，顶点上乘 topAlphaFactor 在柱顶淡出。 */
    public static void renderBeam(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float height) {
       renderBeam(buffer, pose, x, y, z, height, 1.0F);
    }
 
-   /** 与腐化信标一致：4 层辉光由外到内（暗白色） + 1 层核心（偏白色），顶点淡出在柱顶。 */
+   /** 与腐化信标一致：4 层辉光由外到内 + 1 层核心，顶点淡出在柱顶。 */
    public static void renderBeam(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float height, float scale) {
       float topY = y + height;
       for (int i = GLOW_LAYERS; i >= 1; i--) {
@@ -166,7 +210,7 @@ public class AnchoredBeaconRenderer implements BlockEntityRenderer<BeaconBlockEn
    }
 
    @Override
-   public boolean shouldRenderOffScreen(BeaconBlockEntity beacon) {
+   public boolean shouldRenderOffScreen() {
       return true;
    }
 
@@ -185,7 +229,14 @@ public class AnchoredBeaconRenderer implements BlockEntityRenderer<BeaconBlockEn
    public AABB getRenderBoundingBox(BeaconBlockEntity beacon) {
       BlockPos pos = beacon.getBlockPos();
       Level level = beacon.getLevel();
-      int top = level != null ? level.getMaxBuildHeight() : pos.getY() + 1;
+      int top = level != null ? level.getMaxY() + 1 : pos.getY() + 1;
       return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, top, pos.getZ() + 1);
+   }
+
+   public static final class AnchoredBeaconRenderState extends BeaconRenderState {
+      public boolean anchored;
+      public boolean hasBase;
+      public float beamHeight;
+      public List<BakedQuad> glassQuads = List.of();
    }
 }

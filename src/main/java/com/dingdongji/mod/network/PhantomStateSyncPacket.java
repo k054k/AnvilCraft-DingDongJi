@@ -4,7 +4,7 @@ import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 幻影状态广播包：某玩家进入/退出幻影时，服务端把 {玩家UUID, 是否幻影}
@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record PhantomStateSyncPacket(UUID playerId, boolean phantom) implements CustomPacketPayload {
    public static final Type<PhantomStateSyncPacket> TYPE =
-      new Type(ResourceLocation.fromNamespaceAndPath("dingdongji", "phantom_state_sync"));
+      new Type(Identifier.fromNamespaceAndPath("dingdongji", "phantom_state_sync"));
    public static final StreamCodec<FriendlyByteBuf, PhantomStateSyncPacket> STREAM_CODEC = StreamCodec.of(
       (buf, packet) -> {
          buf.writeUUID(packet.playerId());

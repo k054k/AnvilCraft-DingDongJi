@@ -1,11 +1,10 @@
 package com.dingdongji.mod.block;
 
 import com.dingdongji.mod.util.BeamLockTracker;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -15,6 +14,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.redstone.Orientation;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 过冷的浮霜金属块：被极度冷却、持续散发寒气的浮霜金属块。
@@ -31,8 +32,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * 方块周边持续漂浮白色寒雾粒子。
  */
 public class SupercooledFrostMetalBlock extends Block {
-   public static final MapCodec<SupercooledFrostMetalBlock> CODEC = simpleCodec(SupercooledFrostMetalBlock::new);
-
    /** 剩余倒计时（秒）：放置默认 60（1 分钟），每秒 -1，归 0 劣化。 */
    public static final IntegerProperty FROST_SECONDS = IntegerProperty.create("frost_seconds", 0, 60);
 
@@ -45,11 +44,6 @@ public class SupercooledFrostMetalBlock extends Block {
    public SupercooledFrostMetalBlock(Properties properties) {
       super(properties);
       registerDefaultState(stateDefinition.any().setValue(FROST_SECONDS, 60));
-   }
-
-   @Override
-   protected MapCodec<? extends Block> codec() {
-      return CODEC;
    }
 
    @Override
@@ -91,24 +85,27 @@ public class SupercooledFrostMetalBlock extends Block {
     * 已有调度，hasScheduledTick 判空保证幂等。
     */
    @Override
-   protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean isMoving) {
-      super.neighborChanged(state, level, pos, neighborBlock, fromPos, isMoving);
-      if (!level.isClientSide && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+   protected void neighborChanged(
+      BlockState state,
+      Level level,
+      BlockPos pos,
+      Block neighborBlock,
+      @Nullable Orientation orientation,
+      boolean isMoving
+   ) {
+      super.neighborChanged(state, level, pos, neighborBlock, orientation, isMoving);
+      if (!level.isClientSide() && !level.getBlockTicks().hasScheduledTick(pos, this)) {
          level.scheduleTick(pos, this, 20);
       }
    }
 
-   /**
-    * 持续冰冻伤害：与本体 {@code RedhotBlock.stepOn}（超温余烬金属块烫脚）同构。
-    * 站上即每 tick 尝试 1 点 freeze 伤害，{@link Entity#hurt} 的 10 tick 无敌帧
-    * 把实际频率限流为约每 0.5 秒 1 点；潜行（isSteppingCarefully）时不伤，
-    * 冰冻免疫生物（canFreeze=false）不伤，创造模式原版免伤。
-    */
    @Override
    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-      if (!entity.isSteppingCarefully() && entity instanceof LivingEntity living
+      if (level instanceof ServerLevel serverLevel
+            && !entity.isSteppingCarefully()
+            && entity instanceof LivingEntity living
             && living.canFreeze()) {
-         entity.hurt(level.damageSources().freeze(), FROST_DAMAGE);
+         entity.hurtServer(serverLevel, level.damageSources().freeze(), FROST_DAMAGE);
       }
       super.stepOn(level, pos, state, entity);
    }
@@ -144,14 +141,14 @@ public class SupercooledFrostMetalBlock extends Block {
 
    private static Block frostMetalBlock() {
       if (frostMetalBlock == null) {
-         frostMetalBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "frost_metal_block"));
+         frostMetalBlock = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "frost_metal_block"));
       }
       return frostMetalBlock;
    }
 
    private static Block royalSteelBlock() {
       if (royalSteelBlock == null) {
-         royalSteelBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "royal_steel_block"));
+         royalSteelBlock = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "royal_steel_block"));
       }
       return royalSteelBlock;
    }

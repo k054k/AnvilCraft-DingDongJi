@@ -4,7 +4,7 @@ import com.dingdongji.mod.util.BeaconBaseHelper;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 玩家在信标 GUI 中放入支付物确认效果时的两条转化路径：
@@ -51,7 +51,7 @@ public abstract class BeaconMenuMixin {
    @Inject(method = "updateEffects", at = @At("HEAD"))
    private void ddj$convertOnPayment(Optional<Holder<MobEffect>> primaryEffect,
                                      Optional<Holder<MobEffect>> secondaryEffect,
-                                     CallbackInfo ci) {
+                                     CallbackInfoReturnable<Boolean> cir) {
       // 支付槽（包私有 PaymentSlot）是 BeaconMenu 构造时第一个 addSlot 的槽位，
       // 直接经 AbstractContainerMenu.getSlot(0) 取支付物，避免 @Shadow 包私有类型
       ItemStack payment = ((AbstractContainerMenu) (Object) this).getSlot(0).getItem();
@@ -123,8 +123,8 @@ public abstract class BeaconMenuMixin {
    /** 本体附魔金锭。 */
    private static Item ddj$enchantedGoldIngot() {
       if (ddj$enchantedGoldIngot == null) {
-         ddj$enchantedGoldIngot = BuiltInRegistries.ITEM.get(
-            ResourceLocation.fromNamespaceAndPath("anvilcraft", "enchanted_gold_ingot")
+         ddj$enchantedGoldIngot = BuiltInRegistries.ITEM.getValue(
+            Identifier.fromNamespaceAndPath("anvilcraft", "enchanted_gold_ingot")
          );
       }
       return ddj$enchantedGoldIngot;
@@ -133,8 +133,8 @@ public abstract class BeaconMenuMixin {
    /** 本体诅咒金锭。 */
    private static Item ddj$cursedGoldIngot() {
       if (ddj$cursedGoldIngot == null) {
-         ddj$cursedGoldIngot = BuiltInRegistries.ITEM.get(
-            ResourceLocation.fromNamespaceAndPath("anvilcraft", "cursed_gold_ingot")
+         ddj$cursedGoldIngot = BuiltInRegistries.ITEM.getValue(
+            Identifier.fromNamespaceAndPath("anvilcraft", "cursed_gold_ingot")
          );
       }
       return ddj$cursedGoldIngot;

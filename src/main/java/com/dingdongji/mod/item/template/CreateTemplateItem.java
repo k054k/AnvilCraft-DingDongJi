@@ -1,22 +1,22 @@
 package com.dingdongji.mod.item.template;
 
 import com.dingdongji.mod.item.ModComponents;
-import com.dingdongji.mod.platform.ClientViews;
 import com.dingdongji.mod.item.component.CreateTemplateMode;
+import com.dingdongji.mod.platform.ClientViews;
 import dev.dubhe.anvilcraft.inventory.TranscendenceSmithingMenu;
-import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 public class CreateTemplateItem extends Item {
@@ -24,21 +24,18 @@ public class CreateTemplateItem extends Item {
       super(properties);
    }
 
+   @Override
    public Component getName(ItemStack stack) {
-      CreateTemplateMode mode = (CreateTemplateMode)stack.get((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get());
+      CreateTemplateMode mode = stack.get(ModComponents.CREATE_TEMPLATE_MODE.get());
       if (mode == null) {
          mode = CreateTemplateMode.DEFAULT;
       }
-
       return Component.literal(mode.getDisplayName());
    }
 
-   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-      ItemStack stack = player.getItemInHand(hand);
-      if (!level.isClientSide) {
-         // 手持万用模板右键直接打开超限锻造台面板：access 传 NULL（无方块位置），
-         // stillValid/removed 由 TranscendenceSmithingMenuMixin 针对 NULL 特判，
-         // 保证面板可用且关闭时输入栏物品返还玩家。
+   @Override
+   public InteractionResult use(Level level, Player player, InteractionHand hand) {
+      if (!level.isClientSide()) {
          player.openMenu(
             new SimpleMenuProvider(
                (id, inv, p) -> new TranscendenceSmithingMenu(id, inv, ContainerLevelAccess.NULL),
@@ -46,28 +43,34 @@ public class CreateTemplateItem extends Item {
             )
          );
       }
-      return InteractionResultHolder.success(stack);
+      return InteractionResult.SUCCESS;
    }
 
-   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-      CreateTemplateMode mode = (CreateTemplateMode)stack.get((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get());
+   @Override
+   public void appendHoverText(
+      ItemStack stack,
+      TooltipContext context,
+      TooltipDisplay display,
+      Consumer<Component> tooltip,
+      TooltipFlag flag
+   ) {
+      CreateTemplateMode mode = stack.get(ModComponents.CREATE_TEMPLATE_MODE.get());
       if (mode == null) {
          mode = CreateTemplateMode.DEFAULT;
       }
 
-      tooltip.add(
+      tooltip.accept(
          Component.translatable("tooltip.dingdongji.create_template.desc")
             .withStyle(style -> style.withColor(TextColor.fromRgb(0x7A1AFF)))
             .append(Component.literal(mode.getDescription()).withStyle(style -> style.withColor(TextColor.fromRgb(12353791))))
       );
-      // 切换键显示名跟随本体"切换工具模式"键位，appendHoverText 仅客户端执行
-      tooltip.add(Component.translatable("tooltip.dingdongji.create_template.switch", ClientViews.get().switchToolModeKey()).withStyle(ChatFormatting.GRAY));
-      tooltip.add(Component.translatable("screen.dingdongji.create_template").withStyle(ChatFormatting.GRAY));
-      tooltip.add(Component.empty());
-      tooltip.add(Component.translatable("tooltip.dingdongji.create_template.applies").withStyle(ChatFormatting.GRAY));
-      tooltip.add(Component.translatable("screen.dingdongji.create_template.applies_to").withStyle(ChatFormatting.BLUE));
-      tooltip.add(Component.empty());
-      tooltip.add(Component.translatable("tooltip.dingdongji.create_template.material").withStyle(ChatFormatting.GRAY));
-      tooltip.add(Component.translatable("screen.dingdongji.create_template.upgrade_ingredients").withStyle(ChatFormatting.BLUE));
+      tooltip.accept(Component.translatable("tooltip.dingdongji.create_template.switch", ClientViews.get().switchToolModeKey()).withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.translatable("screen.dingdongji.create_template").withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.empty());
+      tooltip.accept(Component.translatable("tooltip.dingdongji.create_template.applies").withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.translatable("screen.dingdongji.create_template.applies_to").withStyle(ChatFormatting.BLUE));
+      tooltip.accept(Component.empty());
+      tooltip.accept(Component.translatable("tooltip.dingdongji.create_template.material").withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.translatable("screen.dingdongji.create_template.upgrade_ingredients").withStyle(ChatFormatting.BLUE));
    }
 }

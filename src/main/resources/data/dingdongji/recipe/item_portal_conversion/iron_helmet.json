@@ -1,11 +1,9 @@
 {
-  "type": "dingdongji:item_portal_conversion",
-  "input": {
-    "item": "minecraft:iron_helmet"
-  },
-  "portal": "minecraft:end_portal",
-  "result": {
-    "id": "dingdongji:spectral_helmet",
-    "chance": 0.03
-  }
+    "type":  "dingdongji:item_portal_conversion",
+    "input":  "minecraft:iron_helmet",
+    "portal":  "minecraft:end_portal",
+    "result":  {
+                   "id":  "dingdongji:spectral_helmet",
+                   "chance":  0.03
+               }
 }

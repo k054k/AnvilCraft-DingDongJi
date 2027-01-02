@@ -64,7 +64,7 @@ public final class CreateTemplatePinOrder {
     * natural-order list has been stored in the menu's catalog field.
     */
    public static void onSynced(Object menu) {
-      if (!FMLEnvironment.dist.isClient() || menu == null) {
+      if (!FMLEnvironment.getDist().isClient() || menu == null) {
          return;
       }
 
@@ -84,7 +84,7 @@ public final class CreateTemplatePinOrder {
 
    /** Invoked every client tick; reorders immediately when the option flips. */
    public static void tick(Object openMenu) {
-      if (!FMLEnvironment.dist.isClient()) {
+      if (!FMLEnvironment.getDist().isClient()) {
          return;
       }
 

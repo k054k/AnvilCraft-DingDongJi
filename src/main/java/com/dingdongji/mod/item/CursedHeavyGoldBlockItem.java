@@ -8,24 +8,25 @@ import dev.dubhe.anvilcraft.item.abnormal.ICursed;
 import dev.dubhe.anvilcraft.item.abnormal.IEnchantedGold;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-// 诅咒重金块：debuff 给予方式与本体诅咒金块一致（按携带个数分级，移除后延迟消失），
-// 效果等级翻倍（虚弱IV/缓慢IV/饥饿IV）；携带一整组时每 5 秒引雷（附近有避雷针则豁免）
 public class CursedHeavyGoldBlockItem extends BlockItem implements ICursed {
    private static final Map<UUID, Long> LAST_LIGHTNING = new HashMap<>();
    private static final long LIGHTNING_INTERVAL_TICKS = 100L;
@@ -35,8 +36,6 @@ public class CursedHeavyGoldBlockItem extends BlockItem implements ICursed {
       super(block, properties);
    }
 
-   // 与本体诅咒金块同款分级（1-8 个仅虚弱，9-64 个加缓慢，65 个起加饥饿），
-   // 效果等级翻倍为 IV 级
    @Override
    public void addEffect(Player player) {
       if (IEnchantedGold.isCarryingEnchantedGold(player)) {
@@ -45,7 +44,7 @@ public class CursedHeavyGoldBlockItem extends BlockItem implements ICursed {
       player.addEffect(IAbnormal.makeEffectInstance(MobEffects.WEAKNESS, 3));
       int count = getItemCount(player);
       if (count > 8) {
-         player.addEffect(IAbnormal.makeEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3));
+         player.addEffect(IAbnormal.makeEffectInstance(MobEffects.SLOWNESS, 3));
       }
       if (count > 64) {
          player.addEffect(IAbnormal.makeEffectInstance(MobEffects.HUNGER, 3));
@@ -53,10 +52,10 @@ public class CursedHeavyGoldBlockItem extends BlockItem implements ICursed {
    }
 
    @Override
-   public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-      super.inventoryTick(stack, level, entity, slot, selected);
-      ICursed.super.inventoryTick(stack, level, entity, slot, selected);
-      if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof Player player)) {
+   public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+      super.inventoryTick(stack, level, entity, slot);
+      ICursed.super.inventoryTick(stack, level, entity, slot);
+      if (!(entity instanceof Player player)) {
          return;
       }
       if (player.getAbilities().instabuild || player.getAbilities().invulnerable) {
@@ -79,17 +78,16 @@ public class CursedHeavyGoldBlockItem extends BlockItem implements ICursed {
          return;
       }
       BlockPos pos = player.blockPosition();
-      // 附近有避雷针时，雷电劈在最近的避雷针上而非玩家身上
-      java.util.Optional<BlockPos> rodPos = serverLevel
+      Optional<BlockPos> rodPos = level
          .getPoiManager()
          .findClosest(holder -> holder.is(PoiTypes.LIGHTNING_ROD), pos, LIGHTNING_ROD_SEARCH_RANGE, PoiManager.Occupancy.ANY);
       BlockPos strikePos = rodPos.orElse(pos);
-      LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
+      LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
       if (bolt == null) {
          return;
       }
-      bolt.moveTo(Vec3.atBottomCenterOf(strikePos));
-      serverLevel.addFreshEntity(bolt);
+      bolt.snapTo(Vec3.atBottomCenterOf(strikePos));
+      level.addFreshEntity(bolt);
       LAST_LIGHTNING.put(player.getUUID(), now);
    }
 }

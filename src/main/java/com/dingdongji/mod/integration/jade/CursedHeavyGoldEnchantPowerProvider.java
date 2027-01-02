@@ -2,7 +2,7 @@ package com.dingdongji.mod.integration.jade;
 
 import java.text.DecimalFormat;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -28,7 +28,7 @@ public final class CursedHeavyGoldEnchantPowerProvider implements IBlockComponen
    }
 
    @Override
-   public ResourceLocation getUid() {
-      return ResourceLocation.fromNamespaceAndPath("dingdongji", "cursed_heavy_gold_enchant_power");
+   public Identifier getUid() {
+      return Identifier.fromNamespaceAndPath("dingdongji", "cursed_heavy_gold_enchant_power");
    }
 }

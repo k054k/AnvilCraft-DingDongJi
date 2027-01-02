@@ -13,11 +13,11 @@ import java.util.List;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * 创造模板模式选择轮盘，复用铁砧本体（共振器/多功能工具/口袋）同一套
@@ -40,7 +40,7 @@ public final class CreateTemplateWheel {
    }
 
    private static WheelMenuModel buildModel(InteractionHand hand) {
-      boolean hasEpsilonZeta = BuiltInRegistries.ITEM.get(ResourceLocation.parse("anvilcraft:permutation_smithing_template")) != Items.AIR;
+      boolean hasEpsilonZeta = BuiltInRegistries.ITEM.getValue(Identifier.parse("anvilcraft:permutation_smithing_template")) != Items.AIR;
       List<CreateTemplateMode> modes = new ArrayList<>();
       modes.add(CreateTemplateMode.ALPHA);
       modes.add(CreateTemplateMode.BETA);
@@ -67,8 +67,8 @@ public final class CreateTemplateWheel {
       icon.set(ModComponents.CREATE_TEMPLATE_MODE.get(), mode);
       Component label = Component.literal(displayLabel(mode));
       // WheelWidget 已将 pose 平移到扇区中心，按本体 renderWheelItem 的做法在 (-8,-8) 绘制 16x16 图标
-      builder.action(mode.mode(), label, (graphics, pose, x, y) -> graphics.renderItem(icon, -8, -8),
-         ctx -> PacketDistributor.sendToServer(new SwitchTemplateModePacket(hand, mode.mode())));
+      builder.action(mode.mode(), label, (graphics, pose, x, y) -> graphics.item(icon, -8, -8),
+         ctx -> ClientPacketDistributor.sendToServer(new SwitchTemplateModePacket(hand, mode.mode())));
    }
 
    private static String displayLabel(CreateTemplateMode mode) {

@@ -90,7 +90,7 @@ public class EmberSetAbility {
    public static void handleEmberBootsFirePath(Player player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
       if (boots.is(ModItems.EMBER_METAL_BOOTS.get())) {
-         if (!player.level().isClientSide
+         if (!player.level().isClientSide()
             && SurfaceWalking.LAVA_WALKER_ENABLED.getOrDefault(player.getUUID(), false)) {
             Level level = player.level();
             BlockPos playerPos = player.blockPosition();

@@ -1,9 +1,17 @@
-﻿{
+{
     "inputs":  [
-                   "dingdongji:ji_helmet",
-                   "dingdongji:ji_chestplate",
-                   "dingdongji:ji_leggings",
-                   "dingdongji:ji_boots"
+                   {
+                       "id":  "dingdongji:ji_helmet"
+                   },
+                   {
+                       "id":  "dingdongji:ji_chestplate"
+                   },
+                   {
+                       "id":  "dingdongji:ji_leggings"
+                   },
+                   {
+                       "id":  "dingdongji:ji_boots"
+                   }
                ],
     "material":  {
                      "cost":  2,

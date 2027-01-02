@@ -1,11 +1,9 @@
 {
-  "type": "dingdongji:item_portal_conversion",
-  "input": {
-    "item": "dingdongji:ember_metal_chestplate"
-  },
-  "portal": "minecraft:end_portal",
-  "result": {
-    "id": "dingdongji:spectral_chestplate",
-    "chance": 1
-  }
+    "type":  "dingdongji:item_portal_conversion",
+    "input":  "dingdongji:ember_metal_chestplate",
+    "portal":  "minecraft:end_portal",
+    "result":  {
+                   "id":  "dingdongji:spectral_chestplate",
+                   "chance":  1
+               }
 }

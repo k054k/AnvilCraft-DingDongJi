@@ -7,14 +7,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SwitchTemplateModePacket(InteractionHand hand, String mode) implements CustomPacketPayload {
-   public static final Type<SwitchTemplateModePacket> TYPE = new Type(ResourceLocation.parse("dingdongji:switch_template_mode"));
+   public static final Type<SwitchTemplateModePacket> TYPE = new Type(Identifier.parse("dingdongji:switch_template_mode"));
    public static final StreamCodec<RegistryFriendlyByteBuf, SwitchTemplateModePacket> STREAM_CODEC = StreamCodec.composite(
       new StreamCodec<RegistryFriendlyByteBuf, InteractionHand>() {
          public InteractionHand decode(RegistryFriendlyByteBuf buf) {

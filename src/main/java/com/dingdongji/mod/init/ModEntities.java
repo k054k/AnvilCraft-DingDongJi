@@ -4,6 +4,7 @@ import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.entity.PhantomDecoyEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,7 +25,7 @@ public class ModEntities {
             .ridingOffset(-0.6F)
             .clientTrackingRange(32)
             .updateInterval(2)
-            .build("phantom_decoy")
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, KryptonMod.of("phantom_decoy")))
       );
 
    private ModEntities() {

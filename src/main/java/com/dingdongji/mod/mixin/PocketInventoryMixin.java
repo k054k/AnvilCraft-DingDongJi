@@ -24,24 +24,36 @@ import java.lang.reflect.Field;
  */
 @Mixin(targets = "dev.dubhe.anvilcraft.inventory.PocketInventory", remap = false)
 public class PocketInventoryMixin {
+   private static boolean ddj$checkedWornLeggings;
+   private static Field ddj$wornLeggingsField;
+
    // TODO 这里治标不治本,等下再来修.有东西在重建护甲,我还没有找到是那里的雷霆弄的。
     @Inject(method = "tick", at = @At("HEAD"))
     private void ddj$fixDiffRef(Player player, CallbackInfo ci) {
+        if (!ddj$checkedWornLeggings) {
+            ddj$checkedWornLeggings = true;
+            try {
+                Field f = this.getClass().getDeclaredField("wornLeggings");
+                f.setAccessible(true);
+                ddj$wornLeggingsField = f;
+            } catch (NoSuchFieldException ignored) {
+                ddj$wornLeggingsField = null;
+            }
+        }
+        if (ddj$wornLeggingsField == null) {
+            return;
+        }
         try {
-            Field f = this.getClass().getDeclaredField("wornLeggings");
-            f.setAccessible(true);
-            ItemStack worn = (ItemStack) f.get(this);
+            ItemStack worn = (ItemStack) ddj$wornLeggingsField.get(this);
             ItemStack equipped = player.getItemBySlot(
                 net.minecraft.world.entity.EquipmentSlot.LEGS);
 
             if (worn != null && worn != equipped && ItemStack.matches(worn, equipped)) {
                 // 内容相同但引用不同 -> 提前把 wornLeggings 对齐，避免 tick 里的清空
-                f.set(this, equipped);
+                ddj$wornLeggingsField.set(this, equipped);
                 KryptonMod.LOGGER.warn("[口袋] 检测到护腿引用重建，已对齐 wornLeggings");
             }
         } catch (Throwable ignored) {
-            // 如果你想知道这里有什么用，可以删掉这一段，我不知道为什么出现这个bug
-            // 如果你能找到原因那真的十分感谢
         }
     }
 }

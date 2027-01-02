@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,17 +32,18 @@ public abstract class FallingBlockEntityMixin {
       this.ddj$isJiAnvil = bs != null && bs.is(ModBlocks.JI_ANVIL.get());
    }
 
-   // 1.21.1 落地放置实际调用的是 Level#setBlock(BlockPos, BlockState, int)（原版 flags=3），
+   // 26.4.1 落地放置调用的是 Level#setBlockAndUpdate(BlockPos, BlockState)（原版 flags=3），
    // 鸡安铁砧改用 flags=18（同步客户端但不触发邻居更新）
    @Redirect(
       method = {"tick"},
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+         target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
+         ordinal = 1
       )
    )
-   private boolean silenceAnvilPlaceSound(Level level, BlockPos pos, BlockState state, int flags) {
-      return level.setBlock(pos, state, this.ddj$isJiAnvil ? 18 : flags);
+   private boolean silenceAnvilPlaceSound(Level level, BlockPos pos, BlockState state) {
+      return this.ddj$isJiAnvil ? level.setBlock(pos, state, 18) : level.setBlockAndUpdate(pos, state);
    }
 
    @Inject(
@@ -55,7 +57,14 @@ public abstract class FallingBlockEntityMixin {
       if (this.ddj$isJiAnvil) {
          FallingBlockEntity self = (FallingBlockEntity)(Object)this;
          if (self.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, self.blockPosition(), SoundEvents.CHICKEN_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound(
+               null,
+               self.blockPosition(),
+               SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().orElseThrow().value(),
+               SoundSource.BLOCKS,
+               1.0F,
+               1.0F
+            );
          }
       }
    }

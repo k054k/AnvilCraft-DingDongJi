@@ -4,6 +4,7 @@ import com.dingdongji.mod.client.ArmorFunctionWheel;
 import com.dingdongji.mod.client.CreateTemplateWheel;
 import com.dingdongji.mod.client.SquatGeneratorClientHandler;
 import com.dingdongji.mod.item.ModItems;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
@@ -13,7 +14,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import net.neoforged.neoforge.client.event.InputEvent.Key;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(
    value = {Dist.CLIENT}
@@ -28,12 +28,11 @@ public class KeyBindingHandler {
       if (mc.player != null) {
          ModKeyBindings.tick(mc);
          SquatGeneratorClientHandler.tick(mc);
-         long window = mc.getWindow().getWindow();
          // 轮盘触发键：本体"切换工具模式"键位绑定（默认左Alt）+ 左/右 Alt 硬编码兜底
-         boolean wheelDown = GLFW.glfwGetKey(window, 342) == 1
-            || GLFW.glfwGetKey(window, 346) == 1
+         boolean wheelDown = InputConstants.isKeyDown(InputConstants.KEY_LALT)
+            || InputConstants.isKeyDown(InputConstants.KEY_RALT)
             || ModKeyMappings.SWITCH_TOOL_MODE.get().isDown();
-         if (wheelDown && !altWheelOpened && !armorWheelOpened && mc.screen == null) {
+         if (wheelDown && !altWheelOpened && !armorWheelOpened && mc.gui.screen() == null) {
             ItemStack mainHand = mc.player.getMainHandItem();
             ItemStack offhand = mc.player.getOffhandItem();
             if (mainHand.is(ModItems.CREATE_TEMPLATE.get())) {
@@ -64,7 +63,8 @@ public class KeyBindingHandler {
 
    @SubscribeEvent
    public static void onKeyInput(Key event) {
-      if ((event.getKey() == 342 || event.getKey() == 346) && event.getAction() == 0) {
+      if ((event.getKey() == InputConstants.KEY_LALT || event.getKey() == InputConstants.KEY_RALT)
+            && event.getAction() == InputConstants.RELEASE) {
          if (altWheelOpened) {
             CreateTemplateWheel.release();
             altWheelOpened = false;

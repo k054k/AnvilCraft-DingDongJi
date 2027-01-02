@@ -1,7 +1,11 @@
-﻿{
+{
     "inputs":  [
-                   "dingdongji:ji_sword",
-                   "dingdongji:ji_pickaxe"
+                   {
+                       "id":  "dingdongji:ji_sword"
+                   },
+                   {
+                       "id":  "dingdongji:ji_pickaxe"
+                   }
                ],
     "material":  {
                      "cost":  1,

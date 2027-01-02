@@ -39,7 +39,7 @@ public class SurfaceWalking {
          boolean enabled = !LAVA_WALKER_ENABLED.getOrDefault(uuid, false);
          LAVA_WALKER_ENABLED.put(uuid, enabled);
          Component msg = ArmorSets.actionMessage("蹈火", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED);
-         player.displayClientMessage(msg, true);
+         player.sendOverlayMessage(msg);
          ModArmorSetHandler.saveToggleStates(player);
          if (player instanceof ServerPlayer) {
             ModArmorSetHandler.syncAbilityState(player);
@@ -48,7 +48,7 @@ public class SurfaceWalking {
    }
 
    public static boolean isLavaWalkerEnabled(Player player) {
-      return player.level().isClientSide ? ClientViews.get().isLavaWalker(player) : LAVA_WALKER_ENABLED.getOrDefault(player.getUUID(), false);
+      return player.level().isClientSide() ? ClientViews.get().isLavaWalker(player) : LAVA_WALKER_ENABLED.getOrDefault(player.getUUID(), false);
    }
 
    public static void toggleFrostSlide(ServerPlayer player) {
@@ -58,14 +58,14 @@ public class SurfaceWalking {
          boolean enabled = !FROST_SLIDE_ENABLED.getOrDefault(uuid, false);
          FROST_SLIDE_ENABLED.put(uuid, enabled);
          Component msg = ArmorSets.actionMessage("凌霜", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED);
-         player.displayClientMessage(msg, true);
+         player.sendOverlayMessage(msg);
          ModArmorSetHandler.saveToggleStates(player);
          ModArmorSetHandler.syncAbilityState(player);
       }
    }
 
    public static boolean isFrostSlideEnabled(Player player) {
-      return player.level().isClientSide ? ClientViews.get().isFrostSlide(player) : FROST_SLIDE_ENABLED.getOrDefault(player.getUUID(), false);
+      return player.level().isClientSide() ? ClientViews.get().isFrostSlide(player) : FROST_SLIDE_ENABLED.getOrDefault(player.getUUID(), false);
    }
 
    public static boolean isFluidSwimming(Entity entity) {
@@ -285,7 +285,7 @@ public class SurfaceWalking {
    }
 
    public static void load(CompoundTag data, UUID uuid) {
-      LAVA_WALKER_ENABLED.put(uuid, data.getBoolean("dingdongji:lava_walker"));
-      FROST_SLIDE_ENABLED.put(uuid, data.getBoolean("dingdongji:frost_slide"));
+      LAVA_WALKER_ENABLED.put(uuid, data.getBooleanOr("dingdongji:lava_walker", false));
+      FROST_SLIDE_ENABLED.put(uuid, data.getBooleanOr("dingdongji:frost_slide", false));
    }
 }

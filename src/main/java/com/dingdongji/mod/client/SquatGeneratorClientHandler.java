@@ -5,7 +5,7 @@ import com.dingdongji.mod.network.SquatCrouchPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * 蹲起式发电器客户端蹲下状态上报（仅穿着时发送，状态变化才发包）。
@@ -29,7 +29,7 @@ public final class SquatGeneratorClientHandler {
       boolean crouching = player.isCrouching();
       if (prevCrouching == null || prevCrouching != crouching) {
          prevCrouching = crouching;
-         PacketDistributor.sendToServer(new SquatCrouchPacket(crouching));
+         ClientPacketDistributor.sendToServer(new SquatCrouchPacket(crouching));
       }
    }
 }
