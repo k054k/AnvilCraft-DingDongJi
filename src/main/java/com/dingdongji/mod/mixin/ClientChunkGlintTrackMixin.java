@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ClientChunkGlintTrackMixin {
    @Inject(method = "setBlockState", at = @At("HEAD"))
    private void ddj$trackHeavyGoldPlacement(
-      BlockPos pos, BlockState newState, boolean isMoving, CallbackInfoReturnable<BlockState> cir
+      BlockPos pos, BlockState newState, int flags, CallbackInfoReturnable<BlockState> cir
    ) {
       if (((LevelChunk) (Object) this).getLevel() instanceof ClientLevel clientLevel
          && newState.is(ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get())) {

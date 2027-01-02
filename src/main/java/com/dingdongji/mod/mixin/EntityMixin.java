@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -167,8 +169,9 @@ public abstract class EntityMixin {
    @Inject(
       method = "move",
       at = @At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/world/entity/Entity;setPos(DDD)V",
+         value = "FIELD",
+         target = "Lnet/minecraft/world/entity/Entity;minorHorizontalCollision:Z",
+         opcode = Opcodes.PUTFIELD,
          ordinal = 0,
          shift = At.Shift.AFTER
       )
@@ -186,19 +189,20 @@ public abstract class EntityMixin {
          self.horizontalCollision = false;
          self.minorHorizontalCollision = false;
          self.verticalCollision = ddj$verticalHit;
+         self.verticalCollisionBelow = ddj$groundHit;
          Vec3 moved = ddj$actualMove;
          if (onGround) {
-            self.fallDistance = 0.0F;
+            self.fallDistance = 0.0;
          }
          Vec3 dm = self.getDeltaMovement();
          self.setDeltaMovement(dm.x, moved.y, dm.z);
-         self.walkDist += (float) moved.horizontalDistance() * 0.6F;
          self.moveDist += (float) moved.length() * 0.6F;
       } else if (ddj$state == 2) {
          self.setOnGround(false);
          self.horizontalCollision = false;
          self.minorHorizontalCollision = false;
          self.verticalCollision = false;
+         self.verticalCollisionBelow = false;
       }
    }
 
@@ -230,7 +234,7 @@ public abstract class EntityMixin {
    }
 
    @Inject(method = "canBeCollidedWith", at = @At("HEAD"), cancellable = true)
-   private void ddj$phaseCanBeCollidedWith(CallbackInfoReturnable<Boolean> cir) {
+   private void ddj$phaseCanBeCollidedWith(@Nullable Entity other, CallbackInfoReturnable<Boolean> cir) {
       if ((Object) this instanceof Player player
             && (ModArmorSetHandler.isTranscendiumFlightPhasing(player)
                 || PhantomDecoyManager.isPhantomState(player))) {

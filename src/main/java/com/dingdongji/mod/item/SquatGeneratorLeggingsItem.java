@@ -1,26 +1,12 @@
 package com.dingdongji.mod.item;
 
-import com.dingdongji.mod.KryptonMod;
-import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 
 /**
- * 蹲起式发电器护腿：纯工具定位，覆写贴图路径以绕过 vanilla layer_1/layer_2 命名。
+ * 蹲起式发电器护腿：纯工具定位，穿戴模型与贴图由客户端装备资产和自定义模型提供。
  */
-public class SquatGeneratorLeggingsItem extends ArmorItem {
-   private static final ResourceLocation TEXTURE = KryptonMod.of("textures/entity/equipment/squat_generator.png");
-
-   public SquatGeneratorLeggingsItem(Holder<ArmorMaterial> material, Type type, Properties properties) {
-      super(material, type, properties);
-   }
-
-   @Override
-   public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-      return TEXTURE;
+public class SquatGeneratorLeggingsItem extends Item {
+   public SquatGeneratorLeggingsItem(Properties properties) {
+      super(properties);
    }
 }

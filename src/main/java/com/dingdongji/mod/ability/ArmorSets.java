@@ -6,7 +6,7 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -102,7 +102,7 @@ public class ArmorSets {
     * 普通维度（主世界/下界/末地）绝不命中，保持原版重力。
     */
    public static boolean isAnvilSpaceDimension(Entity entity) {
-      ResourceLocation dim = entity.level().dimension().location();
+      Identifier dim = entity.level().dimension().identifier();
       if (!"anvilcraft".equals(dim.getNamespace())) {
          return false;
       }

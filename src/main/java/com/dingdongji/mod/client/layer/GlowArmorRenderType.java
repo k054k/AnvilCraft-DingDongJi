@@ -1,38 +1,44 @@
 package com.dingdongji.mod.client.layer;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.dingdongji.mod.KryptonMod;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
 import java.util.function.Function;
-import net.minecraft.Util;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 public final class GlowArmorRenderType {
-   // Custom composite based on the vanilla emissive entity shader, but with
-   // VIEW_OFFSET_Z_LAYERING: the glow is drawn on geometry identical to the
-   // base armor, so without the polygon offset it z-fights with the armor
-   // layer (flickering / only one side visible in world view). The stock
-   // entityTranslucentEmissive type lacks this layering state.
-   private static final Function<ResourceLocation, RenderType> GLOW_ARMOR = Util.memoize(texture -> {
-      RenderType.CompositeState state = RenderType.CompositeState.builder()
-         .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-         .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
-         .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-         .setCullState(RenderStateShard.NO_CULL)
-         .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
-         .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
-         .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-         .createCompositeState(false);
-      return RenderType.create(
-         "ddj_glow_armor", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true, state
-      );
-   });
+   public static final RenderPipeline GLOW_ARMOR_PIPELINE = RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE.toBuilder()
+      .withLocation(KryptonMod.of("pipeline/glow_armor"))
+      .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+      .withCull(false)
+      .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+      .build();
+
+   private static final Function<Identifier, RenderType> GLOW_ARMOR = Util.memoize(texture ->
+      RenderType.create(
+         "ddj_glow_armor",
+         RenderSetup.builder(GLOW_ARMOR_PIPELINE)
+            .withTexture("Sampler0", texture)
+            .useOverlay()
+            .useLightmap()
+            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .sortOnUpload()
+            .createRenderSetup()
+      )
+   );
 
    private GlowArmorRenderType() {
    }
 
-   public static RenderType glowArmor(ResourceLocation texture) {
+   public static RenderType glowArmor(Identifier texture) {
       return GLOW_ARMOR.apply(texture);
    }
 }

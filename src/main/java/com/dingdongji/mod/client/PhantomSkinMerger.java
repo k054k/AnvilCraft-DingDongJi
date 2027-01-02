@@ -9,32 +9,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.SkinManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.Util;
 
 /**
  * 幻影本体皮肤的"单 pass 纹理合并器"。
  *
- * <p>幻影玩家半透明渲染时，皮肤第二层（帽/外套/双袖/双裤）几何比第一层
- * 外扩 0.5px，过去靠深度双 pass 消除两层半透明叠色，但深度批次与半透明
- * 批次的帧间时序会让第一层/第二层交界处闪烁。本工具在皮肤纹理就绪后，
- * 把六个第二图层区域的非透明像素 alpha 合成（over）到对应的第一层 UV
+ * <p>把六个第二图层区域的非透明像素 alpha 合成（over）到对应的第一层 UV
  * 区域，得到一张"单层皮肤"贴图：渲染时隐藏第二层几何、只画一次，既保留
  * 第二层的贴图内容，又彻底消除叠色与闪烁。
- *
- * <p>贴图来源：优先读取 SkinManager 的本地缓存文件（root/&lt;sha1前2位&gt;/
- * &lt;sha1&gt;，对应 {@code minecraft:skins/<sha1>}）；默认皮肤等资源包内
- * 贴图则回退到 ResourceManager。读取与像素合成在 IO 线程完成，
- * {@link DynamicTexture} 的注册（GL 上传）只在渲染线程进行；合成完成前
- * 调用方回退为普通皮肤渲染。
- *
- * <p>支持高清皮肤：所有 UV 坐标按 {@code width/64} 缩放；源/目标区域
- * 越界（经典 64x32 皮肤没有第二图层）时自动跳过。
  */
 public final class PhantomSkinMerger {
    /** 第二图层 → 第一图层的 UV 搬运区域（64 基准）：srcX, srcY, dstX, dstY, w, h。 */
@@ -47,7 +35,7 @@ public final class PhantomSkinMerger {
       {48, 48, 32, 48, 16, 16}  // left sleeve→ left arm
    };
 
-   private static final Map<ResourceLocation, Object> CACHE = new ConcurrentHashMap<>();
+   private static final Map<Identifier, Object> CACHE = new ConcurrentHashMap<>();
    private static final Object FAILED = new Object();
 
    private static boolean initDone;
@@ -60,13 +48,13 @@ public final class PhantomSkinMerger {
     * 返回已合成的单层皮肤贴图 RL；尚未就绪（首次请求/合成失败/反射不可用）
     * 时返回 {@code null}，调用方应回退为原贴图且不隐藏第二层几何。
     */
-   public static ResourceLocation getMergedSkin(ResourceLocation skin) {
+   public static Identifier getMergedSkin(Identifier skin) {
       Object value = CACHE.get(skin);
       if (value == null) {
          startBuild(skin);
          return null;
       }
-      if (value instanceof ResourceLocation merged) {
+      if (value instanceof Identifier merged) {
          return merged;
       }
       if (value instanceof CompletableFuture<?> future) {
@@ -87,14 +75,14 @@ public final class PhantomSkinMerger {
             CACHE.put(skin, FAILED);
             return null;
          }
-         ResourceLocation merged = register(skin, image);
+         Identifier merged = register(skin, image);
          CACHE.put(skin, merged != null ? merged : FAILED);
          return merged;
       }
       return null;
    }
 
-   private static void startBuild(ResourceLocation skin) {
+   private static void startBuild(Identifier skin) {
       Path root = cacheRoot();
       CompletableFuture<NativeImage> future = CompletableFuture.supplyAsync(() -> {
          try {
@@ -125,7 +113,7 @@ public final class PhantomSkinMerger {
       return skinRoot;
    }
 
-   private static NativeImage build(ResourceLocation skin, Path root) throws Exception {
+   private static NativeImage build(Identifier skin, Path root) throws Exception {
       String file = skin.getPath().substring(skin.getPath().lastIndexOf('/') + 1);
       NativeImage image;
       InputStream in = null;
@@ -159,11 +147,6 @@ public final class PhantomSkinMerger {
       }
    }
 
-   /**
-    * 把第二图层像素 over 合成进第一图层。
-    *
-    * @return 是否实际处理（贴图宽 >= 64）；不处理时调用方放弃合成
-    */
    private static boolean mergeOverlays(NativeImage image) {
       int width = image.getWidth();
       int height = image.getHeight();
@@ -194,22 +177,22 @@ public final class PhantomSkinMerger {
       return true;
    }
 
-   /** src 像素（第二图层）over 合成到 dst 像素（第一图层），原地写回 dst。 */
+   /** src 像素（第二图层）over 合成到 dst 像素（第一图层），原地写回 dst（ARGB 格式）。 */
    private static void blendOver(NativeImage image, int srcX, int srcY, int dstX, int dstY) {
-      int src = image.getPixelRGBA(srcX, srcY);
+      int src = image.getPixel(srcX, srcY);
       int sa = src >>> 24 & 0xFF;
       if (sa == 0) {
          return;
       }
-      int sr = src & 0xFF;
+      int sr = src >>> 16 & 0xFF;
       int sg = src >>> 8 & 0xFF;
-      int sb = src >>> 16 & 0xFF;
+      int sb = src & 0xFF;
 
-      int dst = image.getPixelRGBA(dstX, dstY);
+      int dst = image.getPixel(dstX, dstY);
       int da = dst >>> 24 & 0xFF;
-      int dr = dst & 0xFF;
+      int dr = dst >>> 16 & 0xFF;
       int dg = dst >>> 8 & 0xFF;
-      int db = dst >>> 16 & 0xFF;
+      int db = dst & 0xFF;
 
       int invSa = 255 - sa;
       int daScaled = da * invSa / 255;
@@ -217,18 +200,18 @@ public final class PhantomSkinMerger {
       int outR = outA == 0 ? 0 : (sr * sa + dr * daScaled) / outA;
       int outG = outA == 0 ? 0 : (sg * sa + dg * daScaled) / outA;
       int outB = outA == 0 ? 0 : (sb * sa + db * daScaled) / outA;
-      image.setPixelRGBA(dstX, dstY, (outA << 24) | (outB << 16) | (outG << 8) | outR);
+      image.setPixel(dstX, dstY, (outA << 24) | (outR << 16) | (outG << 8) | outB);
    }
 
    /** 必须在渲染线程调用：上传合成贴图并注册。失败时关闭 image。 */
-   private static ResourceLocation register(ResourceLocation skin, NativeImage image) {
+   private static Identifier register(Identifier skin, NativeImage image) {
       try {
          String file = skin.getPath().substring(skin.getPath().lastIndexOf('/') + 1);
-         ResourceLocation merged = ResourceLocation.fromNamespaceAndPath(
+         Identifier merged = Identifier.fromNamespaceAndPath(
             "dingdongji", "phantom_skin/" + skin.getNamespace() + "/" + file);
          TextureManager textures = Minecraft.getInstance().getTextureManager();
          textures.release(merged);
-         textures.register(merged, new DynamicTexture(image));
+         textures.register(merged, new DynamicTexture(merged::toString, image));
          return merged;
       } catch (Throwable t) {
          image.close();

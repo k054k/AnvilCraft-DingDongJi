@@ -1,1 +1,5 @@
-{"type":"anvilcraft:mass_inject","ingredient":{"item":"dingdongji:enchanted_heavy_gold_block"},"mass":25000}
+{
+    "type":  "anvilcraft:mass_inject",
+    "ingredient":  "dingdongji:enchanted_heavy_gold_block",
+    "mass":  25000
+}

@@ -15,7 +15,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -31,10 +31,10 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 public class ModEvents {
-   private static final ResourceLocation DEVOUR_DAMAGE_ID = ResourceLocation.parse("dingdongji:devour_damage");
-   private static final ResourceLocation JI_SWEEP_ID = ResourceLocation.parse("dingdongji:ji_sword_sweep");
-   private static final ResourceLocation JI_REACH_ID = ResourceLocation.parse("dingdongji:ji_pickaxe_reach");
-   private static final ResourceLocation JI_BREAK_SPEED_ID = ResourceLocation.parse("dingdongji:ji_pickaxe_break_speed");
+   private static final Identifier DEVOUR_DAMAGE_ID = Identifier.parse("dingdongji:devour_damage");
+   private static final Identifier JI_SWEEP_ID = Identifier.parse("dingdongji:ji_sword_sweep");
+   private static final Identifier JI_REACH_ID = Identifier.parse("dingdongji:ji_pickaxe_reach");
+   private static final Identifier JI_BREAK_SPEED_ID = Identifier.parse("dingdongji:ji_pickaxe_break_speed");
    private static final Style DEVOUR_STYLE = Style.EMPTY.withColor(16236032).withItalic(false);
    private static final Style ACCUMULATE_STYLE = Style.EMPTY.withColor(13828091).withItalic(false);
    private static final Style ROYAL_STEEL_STYLE = Style.EMPTY.withColor(12055252).withItalic(false);
@@ -124,7 +124,7 @@ public class ModEvents {
                if (bonusArmor > 0.0F) {
                   event.addModifier(
                      Attributes.ARMOR,
-                     new AttributeModifier(ResourceLocation.parse("dingdongji:paranoid_armor" + slotSuffix), bonusArmor, Operation.ADD_VALUE),
+                     new AttributeModifier(Identifier.parse("dingdongji:paranoid_armor" + slotSuffix), bonusArmor, Operation.ADD_VALUE),
                      group
                   );
                }
@@ -132,7 +132,7 @@ public class ModEvents {
                if (bonusToughness > 0.0F) {
                   event.addModifier(
                      Attributes.ARMOR_TOUGHNESS,
-                     new AttributeModifier(ResourceLocation.parse("dingdongji:paranoid_toughness" + slotSuffix), bonusToughness, Operation.ADD_VALUE),
+                     new AttributeModifier(Identifier.parse("dingdongji:paranoid_toughness" + slotSuffix), bonusToughness, Operation.ADD_VALUE),
                      group
                   );
                }
@@ -156,7 +156,9 @@ public class ModEvents {
       }
 
       // ===== 方块/材料说明行（全灰色）=====
-      if (stack.is(ModItems.HEAVY_GOLD_BLOCK.get())) {
+      if (stack.is(ModItems.JI_ANVIL.get())) {
+         descLines.add(Component.translatable("tooltip.dingdongji.ji_anvil.desc").setStyle(GRAY_STYLE));
+      } else if (stack.is(ModItems.HEAVY_GOLD_BLOCK.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.heavy_gold_block").setStyle(GRAY_STYLE));
       } else if (stack.is(ModItems.CURSED_HEAVY_GOLD_BLOCK.get())) {
          descLines.add(Component.translatable("tooltip.dingdongji.cursed_heavy_gold_block").setStyle(GRAY_STYLE));
@@ -367,7 +369,12 @@ public class ModEvents {
       net.minecraft.core.BlockPos pos = event.getPos();
       level.playSound(
          null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-         net.minecraft.sounds.SoundEvents.CHICKEN_HURT, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F
+         net.minecraft.sounds.SoundEvents.CHICKEN_SOUNDS
+            .get(net.minecraft.world.entity.animal.chicken.ChickenSoundVariants.SoundSet.CLASSIC)
+            .adultSounds()
+            .hurtSound()
+            .value(),
+         net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F
       );
    }
 
@@ -376,7 +383,7 @@ public class ModEvents {
       // 玩家拿着方块对着锁定方块的侧面放置旁边方块时不取消（否则旁边方块会回弹）。
       @SubscribeEvent
       public static void onBeamLockedBlockUse(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
-         if (event.getLevel().isClientSide) {
+         if (event.getLevel().isClientSide()) {
             return;
          }
          net.minecraft.world.level.Level level = event.getLevel();

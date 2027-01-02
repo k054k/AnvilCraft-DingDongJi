@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -19,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class ComfortableAbility {
    public static final Map<UUID, Boolean> COMFORTABLE_ENABLED = new HashMap<>();
-   public static final ResourceLocation COMFORTABLE_SPEED_ID = ResourceLocation.parse("dingdongji:comfortable_speed");
-   public static final ResourceLocation COMFORTABLE_STEP_ID = ResourceLocation.parse("dingdongji:comfortable_step");
+   public static final Identifier COMFORTABLE_SPEED_ID = Identifier.parse("dingdongji:comfortable_speed");
+   public static final Identifier COMFORTABLE_STEP_ID = Identifier.parse("dingdongji:comfortable_step");
 
    public static void toggleComfortable(ServerPlayer player) {
       ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
@@ -29,7 +29,7 @@ public class ComfortableAbility {
          boolean enabled = COMFORTABLE_ENABLED.getOrDefault(uuid, false);
          enabled = !enabled;
          COMFORTABLE_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("舒适", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("舒适", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          ModArmorSetHandler.saveToggleStates(player);
       }
    }
@@ -69,6 +69,6 @@ public class ComfortableAbility {
    }
 
    public static void load(CompoundTag data, UUID uuid) {
-      COMFORTABLE_ENABLED.put(uuid, data.getBoolean("dingdongji:comfortable"));
+      COMFORTABLE_ENABLED.put(uuid, data.getBooleanOr("dingdongji:comfortable", false));
    }
 }

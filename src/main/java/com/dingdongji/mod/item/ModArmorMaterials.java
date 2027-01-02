@@ -2,97 +2,121 @@ package com.dingdongji.mod.item;
 
 import com.dingdongji.mod.KryptonMod;
 import java.util.EnumMap;
-import java.util.List;
-
-import net.minecraft.Util;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ArmorItem.Type;
-import net.minecraft.world.item.ArmorMaterial.Layer;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 
 public class ModArmorMaterials {
-   public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, "dingdongji");
-   public static final DeferredHolder<ArmorMaterial, ArmorMaterial> JI = ARMOR_MATERIALS.register(
-      "ji", () -> new ArmorMaterial(
-           Util.make(new EnumMap(Type.class), map -> {
-                 map.put(Type.HELMET, 2);
-                 map.put(Type.CHESTPLATE, 6);
-                 map.put(Type.LEGGINGS, 5);
-                 map.put(Type.BOOTS, 2);
-              }), 10, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.JI_INGOT.get()), List.of(new Layer(KryptonMod.of("ji"))), 0.0F, 0.0F)
+   public static final ResourceKey<EquipmentAsset> JI_ASSET = asset("ji");
+   public static final ResourceKey<EquipmentAsset> ROYAL_STEEL_ASSET = asset("royal_steel");
+   public static final ResourceKey<EquipmentAsset> EMBER_METAL_ASSET = asset("ember_metal");
+   public static final ResourceKey<EquipmentAsset> FROST_METAL_ASSET = asset("frost_metal");
+   public static final ResourceKey<EquipmentAsset> TRANSCENDIUM_ASSET = asset("transcendium");
+   public static final ResourceKey<EquipmentAsset> SPECTRAL_ASSET = asset("spectral");
+   public static final ResourceKey<EquipmentAsset> SQUAT_GENERATOR_ASSET = asset("squat_generator");
+
+   private static final TagKey<Item> REPAIR_JI = repairTag("ji");
+   private static final TagKey<Item> REPAIR_ROYAL_STEEL = repairTag("royal_steel");
+   private static final TagKey<Item> REPAIR_EMBER_METAL = repairTag("ember_metal");
+   private static final TagKey<Item> REPAIR_FROST_METAL = repairTag("frost_metal");
+   private static final TagKey<Item> REPAIR_TRANSCENDIUM = repairTag("transcendium");
+   private static final TagKey<Item> REPAIR_NONE = repairTag("none");
+
+   public static final ArmorMaterial JI = new ArmorMaterial(
+      15,
+      defense(2, 6, 5, 2),
+      10,
+      SoundEvents.ARMOR_EQUIP_IRON,
+      0.0F,
+      0.0F,
+      REPAIR_JI,
+      JI_ASSET
    );
-   public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ROYAL_STEEL = ARMOR_MATERIALS.register(
-      "royal_steel", () -> new ArmorMaterial(
-           Util.make(new EnumMap(Type.class), map -> {
-                 map.put(Type.HELMET, 3);
-                 map.put(Type.CHESTPLATE, 8);
-                 map.put(Type.LEGGINGS, 6);
-                 map.put(Type.BOOTS, 3);
-              }), 10, SoundEvents.ARMOR_EQUIP_DIAMOND, () -> anvilCraftItem("royal_steel_ingot"), List.of(new Layer(KryptonMod.of("royal_steel"))), 2.0F, 0.0F)
+   public static final ArmorMaterial ROYAL_STEEL = new ArmorMaterial(
+      33,
+      defense(3, 8, 6, 3),
+      10,
+      SoundEvents.ARMOR_EQUIP_DIAMOND,
+      2.0F,
+      0.0F,
+      REPAIR_ROYAL_STEEL,
+      ROYAL_STEEL_ASSET
    );
-   public static final DeferredHolder<ArmorMaterial, ArmorMaterial> EMBER_METAL = ARMOR_MATERIALS.register(
-      "ember_metal", () -> new ArmorMaterial(
-           Util.make(new EnumMap(Type.class), map -> {
-                 map.put(Type.HELMET, 3);
-                 map.put(Type.CHESTPLATE, 8);
-                 map.put(Type.LEGGINGS, 6);
-                 map.put(Type.BOOTS, 3);
-              }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("ember_metal_ingot"), List.of(new Layer(KryptonMod.of("ember_metal"))), 3.0F, 0.1F)
+   public static final ArmorMaterial EMBER_METAL = new ArmorMaterial(
+      37,
+      defense(3, 8, 6, 3),
+      15,
+      SoundEvents.ARMOR_EQUIP_NETHERITE,
+      3.0F,
+      0.1F,
+      REPAIR_EMBER_METAL,
+      EMBER_METAL_ASSET
    );
-   public static final DeferredHolder<ArmorMaterial, ArmorMaterial> FROST_METAL = ARMOR_MATERIALS.register(
-      "frost_metal", () -> new ArmorMaterial(
-           Util.make(new EnumMap(Type.class), map -> {
-                 map.put(Type.HELMET, 3);
-                 map.put(Type.CHESTPLATE, 8);
-                 map.put(Type.LEGGINGS, 6);
-                 map.put(Type.BOOTS, 3);
-              }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("frost_metal_ingot"), List.of(new Layer(KryptonMod.of("frost_metal"))), 3.0F, 0.1F)
+   public static final ArmorMaterial FROST_METAL = new ArmorMaterial(
+      37,
+      defense(3, 8, 6, 3),
+      15,
+      SoundEvents.ARMOR_EQUIP_NETHERITE,
+      3.0F,
+      0.1F,
+      REPAIR_FROST_METAL,
+      FROST_METAL_ASSET
    );
-   public static final DeferredHolder<ArmorMaterial, ArmorMaterial> TRANSCENDIUM = ARMOR_MATERIALS.register(
-      "transcendium",
-      () -> new ArmorMaterial(
-          Util.make(new EnumMap(Type.class), map -> {
-                map.put(Type.HELMET, 5);
-                map.put(Type.CHESTPLATE, 10);
-                map.put(Type.LEGGINGS, 8);
-                map.put(Type.BOOTS, 5);
-             }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> anvilCraftItem("transcendium_ingot"), List.of(new Layer(KryptonMod.of("transcendium"))), 5.0F, 0.25F)
+   public static final ArmorMaterial TRANSCENDIUM = new ArmorMaterial(
+      150,
+      defense(5, 10, 8, 5),
+      15,
+      SoundEvents.ARMOR_EQUIP_NETHERITE,
+      5.0F,
+      0.25F,
+      REPAIR_TRANSCENDIUM,
+      TRANSCENDIUM_ASSET
    );
-   public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SPECTRAL = ARMOR_MATERIALS.register(
-      "spectral", () -> new ArmorMaterial(
-           Util.make(new EnumMap(Type.class), map -> {
-                 map.put(Type.HELMET, 0);
-                 map.put(Type.CHESTPLATE, 0);
-                 map.put(Type.LEGGINGS, 0);
-                 map.put(Type.BOOTS, 0);
-              }), 15, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(Items.IRON_INGOT), List.of(new Layer(KryptonMod.of("spectral"))), 0.0F, 0.0F)
+   public static final ArmorMaterial SPECTRAL = new ArmorMaterial(
+      15,
+      defense(0, 0, 0, 0),
+      15,
+      SoundEvents.ARMOR_EQUIP_IRON,
+      0.0F,
+      0.0F,
+      ItemTags.REPAIRS_IRON_ARMOR,
+      SPECTRAL_ASSET
    );
-   // 蹲起式发电器：工具定位，仅 2 点护甲（1 格盔甲图标）；ArmorItem 构造仍需材质占位。
-   // 穿戴贴图走自定义模型（SquatGeneratorModel），材质层贴图不使用。
-   public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SQUAT_GENERATOR = ARMOR_MATERIALS.register(
-      "squat_generator", () -> new ArmorMaterial(
-           Util.make(new EnumMap(Type.class), map -> {
-                 map.put(Type.HELMET, 0);
-                 map.put(Type.CHESTPLATE, 0);
-                 map.put(Type.LEGGINGS, 2);
-                 map.put(Type.BOOTS, 0);
-              }), 0, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY, List.of(new Layer(KryptonMod.of("squat_generator"))), 0.0F, 0.0F)
+   public static final ArmorMaterial SQUAT_GENERATOR = new ArmorMaterial(
+      1,
+      defense(0, 0, 2, 0),
+      1,
+      SoundEvents.ARMOR_EQUIP_IRON,
+      0.0F,
+      0.0F,
+      REPAIR_NONE,
+      SQUAT_GENERATOR_ASSET
    );
-   public static Holder<ArmorMaterial> holder(DeferredHolder<ArmorMaterial, ArmorMaterial> deferred) {
-      return BuiltInRegistries.ARMOR_MATERIAL.getHolderOrThrow(deferred.getKey());
+
+   private static ResourceKey<EquipmentAsset> asset(String name) {
+      return ResourceKey.create(EquipmentAssets.ROOT_ID, KryptonMod.of(name));
    }
 
-   private static Ingredient anvilCraftItem(String path) {
-      Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse("anvilcraft:" + path));
-      return item != Items.AIR ? Ingredient.of(item) : Ingredient.EMPTY;
+   private static TagKey<Item> repairTag(String name) {
+      return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(KryptonMod.MOD_ID, "repairs_" + name));
+   }
+
+   private static Map<ArmorType, Integer> defense(int helmet, int chestplate, int leggings, int boots) {
+      return Util.make(new EnumMap<>(ArmorType.class), map -> {
+         map.put(ArmorType.HELMET, helmet);
+         map.put(ArmorType.CHESTPLATE, chestplate);
+         map.put(ArmorType.LEGGINGS, leggings);
+         map.put(ArmorType.BOOTS, boots);
+      });
    }
 }

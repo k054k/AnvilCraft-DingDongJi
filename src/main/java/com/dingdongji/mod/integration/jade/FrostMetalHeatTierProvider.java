@@ -1,7 +1,7 @@
 package com.dingdongji.mod.integration.jade;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -31,7 +31,7 @@ public final class FrostMetalHeatTierProvider implements IBlockComponentProvider
    }
 
    @Override
-   public ResourceLocation getUid() {
-      return ResourceLocation.fromNamespaceAndPath("dingdongji", "frost_metal_heat_tier");
+   public Identifier getUid() {
+      return Identifier.fromNamespaceAndPath("dingdongji", "frost_metal_heat_tier");
    }
 }

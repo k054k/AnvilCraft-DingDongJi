@@ -1,4 +1,6 @@
 dependencies {
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+
     // AnvilLib
     api(libs.anvillib)
     interfaceInjectionData(libs.anvillib.recipe)
@@ -8,13 +10,15 @@ dependencies {
     api(libs.ageratum)
 
     // AnvilCraft
-    api(libs.anvilcraft)
+    implementation(libs.anvilcraft) { transitive = false }
+    interfaceInjectionData(libs.anvilcraft) { transitive = false }
 
     // JEI
     compileClasspath(libs.jei.common.api) { transitive = false }
     compileClasspath(libs.jei.neoforge.api) { transitive = false }
     compileClasspath(libs.jei.neoforge) { transitive = false }
     runtimeClasspath(libs.jei.neoforge) { transitive = false }
+    runtimeClasspath(libs.mezz.config) { transitive = false }
 
     // Jade
     compileClasspath(libs.jade)

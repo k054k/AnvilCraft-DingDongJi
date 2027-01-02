@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,7 +36,7 @@ public class BeamLockTracker {
 
    /** 可被"时定"的方块白名单（时定配方，数据包标签，JEI 分类与之对应）。 */
    public static final TagKey<Block> TIME_ANCHORABLE = TagKey.create(
-      Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("dingdongji", "time_anchorable")
+      Registries.BLOCK, Identifier.fromNamespaceAndPath("dingdongji", "time_anchorable")
    );
 
    /** 仅时定配方标签内的方块；其他遮光方块不再被锁定。 */

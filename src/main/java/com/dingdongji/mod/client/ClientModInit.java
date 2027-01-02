@@ -3,6 +3,7 @@ package com.dingdongji.mod.client;
 import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.ModMenuTypes;
 import com.dingdongji.mod.client.input.ModKeyBindings;
+import com.dingdongji.mod.client.layer.GlowArmorRenderType;
 import com.dingdongji.mod.client.model.SquatGeneratorModel;
 import com.dingdongji.mod.client.render.AnchoredBeaconRenderer;
 import com.dingdongji.mod.client.render.PhantomDecoyRenderer;
@@ -12,9 +13,7 @@ import com.dingdongji.mod.inventory.JiAnvilMenu;
 import com.dingdongji.mod.item.ModItems;
 import com.dingdongji.mod.platform.ClientViews;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,8 +22,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -49,7 +50,17 @@ public final class ClientModInit {
    }
 
    @SubscribeEvent
-   public static void registerKeyMappings(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
+   public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
+      event.registerPipeline(GlowArmorRenderType.GLOW_ARMOR_PIPELINE);
+      event.registerPipeline(SpectralArmorRenderTypes.DEPTH_PIPELINE);
+      event.registerPipeline(SpectralArmorRenderTypes.TRANSLUCENT_PIPELINE);
+      event.registerPipeline(AfterimageManager.AFTERIMAGE_PIPELINE);
+      event.registerPipeline(EnchantedHeavyGoldGlints.DEPTH_MASK_PIPELINE);
+      event.registerPipeline(EnchantedHeavyGoldGlints.GLINT_PIPELINE);
+   }
+
+   @SubscribeEvent
+   public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
       ModKeyBindings.registerKeyMappings(event);
    }
 
@@ -77,17 +88,16 @@ public final class ClientModInit {
 
    @SubscribeEvent
    public static void registerScreens(RegisterMenuScreensEvent event) {
-      MenuType<JiAnvilMenu> type = (MenuType<JiAnvilMenu>)ModMenuTypes.JI_ANVIL.get();
+      @SuppressWarnings("unchecked")
+      MenuType<JiAnvilMenu> type = (MenuType<JiAnvilMenu>) ModMenuTypes.JI_ANVIL.get();
       event.register(type, JiAnvilScreen::new);
    }
 
-   /** 给所有腿护甲（含铁砧两件套）注册口袋角标。 */
+   /** 注册口袋角标：26.x 中此事件早于默认组件绑定，直接对全部物品注册并由渲染回调按组件快速早退。 */
    @SubscribeEvent
    public static void registerItemDecorations(RegisterItemDecorationsEvent event) {
       for (var item : BuiltInRegistries.ITEM) {
-         if (item instanceof ArmorItem armor && armor.getType().getSlot() == EquipmentSlot.LEGS) {
-            event.register(item, PouchDecoration.INSTANCE);
-         }
+         event.register(item, PouchDecoration.INSTANCE);
       }
    }
 }

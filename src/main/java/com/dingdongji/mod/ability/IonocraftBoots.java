@@ -10,7 +10,7 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -27,8 +27,8 @@ public class IonocraftBoots {
    private static final Map<UUID, Boolean> IONOCRAFT_GRANTED = new HashMap<>();
    private static final float DEFAULT_FLY_SPEED = 0.05F;
    private static final float SUPER_FLY_SPEED = 0.1F;
-   private static final ResourceLocation TRANS_FLUID_EFFICIENCY_ID = ResourceLocation.parse("dingdongji:trans_fluid_efficiency");
-   private static final ResourceLocation TRANS_MOVEMENT_EFFICIENCY_ID = ResourceLocation.parse("dingdongji:trans_move_efficiency");
+   private static final Identifier TRANS_FLUID_EFFICIENCY_ID = Identifier.parse("dingdongji:trans_fluid_efficiency");
+   private static final Identifier TRANS_MOVEMENT_EFFICIENCY_ID = Identifier.parse("dingdongji:trans_move_efficiency");
    private static final Map<UUID, Integer> IONOCRAFT_FLYING_SYNC = new HashMap<>();
    private static final Map<UUID, Integer> IONOCRAFT_SYNC_LAST_TICK = new HashMap<>();
    private static final int IONOCRAFT_SYNC_INTERVAL = 20;
@@ -115,7 +115,7 @@ public class IonocraftBoots {
    private static void syncIonocraftFlyingState(Player player, int mode) {
       if (player instanceof ServerPlayer serverPlayer) {
          UUID uuid = player.getUUID();
-         int tick = serverPlayer.getServer() != null ? serverPlayer.getServer().getTickCount() : 0;
+         int tick = serverPlayer.level().getServer() != null ? serverPlayer.level().getServer().getTickCount() : 0;
          Integer prev = IONOCRAFT_FLYING_SYNC.put(uuid, mode);
          Integer lastTick = IONOCRAFT_SYNC_LAST_TICK.get(uuid);
          if (prev == null || prev != mode) {
@@ -149,7 +149,7 @@ public class IonocraftBoots {
          Component msg = Component.empty()
             .append(Component.literal("蹈虚：").withStyle(ChatFormatting.WHITE))
             .append(Component.literal(strideOn ? "开" : "关").withStyle(strideOn ? ChatFormatting.GREEN : ChatFormatting.RED));
-         player.displayClientMessage(msg, true);
+         player.sendOverlayMessage(msg);
          ModArmorSetHandler.saveToggleStates(player);
       }
    }
@@ -164,7 +164,7 @@ public class IonocraftBoots {
       if (!ArmorSets.hasFullTranscendiumSet(player)) {
          return false;
       }
-      return player.level().isClientSide
+      return player.level().isClientSide()
          ? ClientViews.get().isTranscendiumPhase(player)
          : TranscendiumSet.TRANSCENDIUM_PHASE_ENABLED.getOrDefault(player.getUUID(), false);
    }
@@ -183,9 +183,9 @@ public class IonocraftBoots {
    public static void load(CompoundTag data, UUID uuid) {
       int flightMode;
       if (data.contains("dingdongji:ionocraft_mode")) {
-         flightMode = data.getInt("dingdongji:ionocraft_mode");
+         flightMode = data.getIntOr("dingdongji:ionocraft_mode", 0);
       } else if (data.contains("dingdongji:ionocraft_flying")) {
-         flightMode = data.getBoolean("dingdongji:ionocraft_flying") ? 1 : 0;
+         flightMode = data.getBooleanOr("dingdongji:ionocraft_flying", false) ? 1 : 0;
       } else {
          flightMode = 0;
       }

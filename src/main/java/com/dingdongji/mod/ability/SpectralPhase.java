@@ -37,7 +37,7 @@ public class SpectralPhase {
          return 0;
       }
 
-      boolean vertical = player.level().isClientSide
+      boolean vertical = player.level().isClientSide()
          ? ClientViews.get().isPhaseVertical(player)
          : SPECTRAL_PHASE_ENABLED.getOrDefault(player.getUUID(), false);
       return vertical ? 2 : 1;
@@ -73,12 +73,12 @@ public class SpectralPhase {
          }
          boolean enabled = !SPECTRAL_PHASE_ENABLED.getOrDefault(uuid, false);
          if (enabled && !ArmorSets.hasFullSpectralSet(player)) {
-            player.displayClientMessage(Component.literal("虚化需要穿戴全套幻灵盔甲").withStyle(ChatFormatting.RED), true);
+            player.sendOverlayMessage(Component.literal("虚化需要穿戴全套幻灵盔甲").withStyle(ChatFormatting.RED));
             return;
          }
 
          SPECTRAL_PHASE_ENABLED.put(uuid, enabled);
-         player.displayClientMessage(ArmorSets.actionMessage("虚化", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+         player.sendOverlayMessage(ArmorSets.actionMessage("虚化", enabled ? "开" : "关", enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
          ModArmorSetHandler.saveToggleStates(player);
          ModArmorSetHandler.syncAbilityState(player);
       }
@@ -191,6 +191,6 @@ public class SpectralPhase {
    }
 
    public static void load(CompoundTag data, UUID uuid) {
-      SPECTRAL_PHASE_ENABLED.put(uuid, data.getBoolean("dingdongji:spectral_phase"));
+      SPECTRAL_PHASE_ENABLED.put(uuid, data.getBooleanOr("dingdongji:spectral_phase", false));
    }
 }

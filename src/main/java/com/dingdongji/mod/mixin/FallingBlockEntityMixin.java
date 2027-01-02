@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,7 +56,14 @@ public abstract class FallingBlockEntityMixin {
       if (this.ddj$isJiAnvil) {
          FallingBlockEntity self = (FallingBlockEntity)(Object)this;
          if (self.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, self.blockPosition(), SoundEvents.CHICKEN_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound(
+               null,
+               self.blockPosition(),
+               SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value(),
+               SoundSource.BLOCKS,
+               1.0F,
+               1.0F
+            );
          }
       }
    }

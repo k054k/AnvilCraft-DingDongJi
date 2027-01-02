@@ -3,19 +3,17 @@ package com.dingdongji.mod.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.util.RandomSource;
 
-public class IonocraftBootsExhaustParticle extends TextureSheetParticle {
+public class IonocraftBootsExhaustParticle extends SingleQuadParticle {
    private final SpriteSet sprites;
    private final float baseSize;
 
    protected IonocraftBootsExhaustParticle(ClientLevel level, double x, double y, double z, double speedX, double speedY, double speedZ, SpriteSet sprites) {
-      super(level, x, y, z);
+      super(level, x, y, z, sprites.first());
       this.sprites = sprites;
       this.gravity = 0.0F;
       this.friction = 0.98F;
@@ -32,10 +30,12 @@ public class IonocraftBootsExhaustParticle extends TextureSheetParticle {
       this.alpha = 0.6F;
    }
 
-   public ParticleRenderType getRenderType() {
-      return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+   @Override
+   protected Layer getLayer() {
+      return Layer.TRANSLUCENT;
    }
 
+   @Override
    public void tick() {
       super.tick();
       this.setSpriteFromAge(this.sprites);
@@ -44,7 +44,6 @@ public class IonocraftBootsExhaustParticle extends TextureSheetParticle {
       this.quadSize = this.baseSize * (1.0F - progress);
    }
 
-   @OnlyIn(Dist.CLIENT)
    public static class Provider implements ParticleProvider<SimpleParticleType> {
       private final SpriteSet sprites;
 
@@ -52,7 +51,18 @@ public class IonocraftBootsExhaustParticle extends TextureSheetParticle {
          this.sprites = sprites;
       }
 
-      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double speedX, double speedY, double speedZ) {
+      @Override
+      public Particle createParticle(
+         SimpleParticleType type,
+         ClientLevel level,
+         double x,
+         double y,
+         double z,
+         double speedX,
+         double speedY,
+         double speedZ,
+         RandomSource random
+      ) {
          return new IonocraftBootsExhaustParticle(level, x, y, z, speedX, speedY, speedZ, this.sprites);
       }
    }

@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 
 /**
@@ -12,7 +12,7 @@ import net.minecraft.world.InteractionHand;
  * state 含义按物品而定（布尔功能 0=关 1=开；头盔适应 0-5；中子力场 0-3；蹈虚 1/2）。
  */
 public record ArmorFunctionSelectPacket(InteractionHand hand, int state) implements CustomPacketPayload {
-   public static final Type<ArmorFunctionSelectPacket> TYPE = new Type(ResourceLocation.parse("dingdongji:armor_function_select"));
+   public static final Type<ArmorFunctionSelectPacket> TYPE = new Type(Identifier.parse("dingdongji:armor_function_select"));
    public static final StreamCodec<RegistryFriendlyByteBuf, ArmorFunctionSelectPacket> STREAM_CODEC = StreamCodec.composite(
       new StreamCodec<RegistryFriendlyByteBuf, InteractionHand>() {
          public InteractionHand decode(RegistryFriendlyByteBuf buf) {

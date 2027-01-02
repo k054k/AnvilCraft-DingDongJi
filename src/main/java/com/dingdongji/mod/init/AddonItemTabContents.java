@@ -7,7 +7,7 @@ import com.dingdongji.mod.mixin.common.ModItemGroupsAccessor;
 import dev.anvilcraft.lib.v2.registrum.util.CreativeTabSection;
 import dev.anvilcraft.lib.v2.registrum.util.CreativeTabSections;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 
 public class AddonItemTabContents {
@@ -72,7 +72,7 @@ public class AddonItemTabContents {
 
     private static CreativeTabSection createSection(String texturePath, String titleKey) {
         return CreativeTabSection.builder(
-                ResourceLocation.fromNamespaceAndPath(
+                Identifier.fromNamespaceAndPath(
                     "anvilcraft",
                     "textures/gui/creative_inventory/section/" + texturePath + ".png"
                 )

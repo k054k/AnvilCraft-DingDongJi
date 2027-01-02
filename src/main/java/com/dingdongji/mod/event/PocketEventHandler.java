@@ -4,7 +4,7 @@ import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.item.ModComponents;
 import com.dingdongji.mod.item.component.PouchCapacityComponent;
 import dev.dubhe.anvilcraft.init.ModAttributes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +26,7 @@ public class PocketEventHandler {
             ModAttributes.POCKET_COUNT
             ,
             new AttributeModifier(
-                ResourceLocation.fromNamespaceAndPath(KryptonMod.MOD_ID, "pouch_capacity_bonus"),
+                Identifier.fromNamespaceAndPath(KryptonMod.MOD_ID, "pouch_capacity_bonus"),
                 component.capacity(),
                 AttributeModifier.Operation.ADD_VALUE
             ),

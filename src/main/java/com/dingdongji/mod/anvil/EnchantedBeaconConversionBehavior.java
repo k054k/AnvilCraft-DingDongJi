@@ -6,7 +6,8 @@ import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -27,7 +28,7 @@ public class EnchantedBeaconConversionBehavior implements IAnvilBehavior {
    private static Item enchantedGoldIngot;
 
    @Override
-   public boolean handle(Level level, BlockPos hitPos, BlockState hitState, float fallDistance, AnvilEvent.OnLand event) {
+   public boolean handle(ServerLevel level, BlockPos hitPos, BlockState hitState, double fallDistance, AnvilEvent.OnLand event) {
       int layers = 0;
       for (int i = 0; i < 4 && isFullLayer(level, hitPos, i); i++) {
          layers++;
@@ -76,14 +77,14 @@ public class EnchantedBeaconConversionBehavior implements IAnvilBehavior {
 
    private static Block enchantedGoldBlock() {
       if (enchantedGoldBlock == null) {
-         enchantedGoldBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block"));
+         enchantedGoldBlock = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "enchanted_gold_block"));
       }
       return enchantedGoldBlock;
    }
 
    private static Item enchantedGoldIngot() {
       if (enchantedGoldIngot == null) {
-         enchantedGoldIngot = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", "enchanted_gold_ingot"));
+         enchantedGoldIngot = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", "enchanted_gold_ingot"));
       }
       return enchantedGoldIngot;
    }

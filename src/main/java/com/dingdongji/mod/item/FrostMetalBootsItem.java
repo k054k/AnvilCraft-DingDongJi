@@ -1,18 +1,16 @@
 package com.dingdongji.mod.item;
 
-import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
 
-public class FrostMetalBootsItem extends ArmorItem {
-   public FrostMetalBootsItem(Holder<ArmorMaterial> material, Type type, Properties properties) {
-      super(material, type, properties);
+public class FrostMetalBootsItem extends Item {
+   public FrostMetalBootsItem(Properties properties) {
+      super(properties);
    }
 
-   public boolean canWalkOnPowderedSnow(@NotNull ItemStack stack, @NotNull LivingEntity wearer) {
+   @Override
+   public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
       return true;
    }
 }

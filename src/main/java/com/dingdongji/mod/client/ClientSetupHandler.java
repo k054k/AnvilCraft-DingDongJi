@@ -3,39 +3,13 @@ package com.dingdongji.mod.client;
 import com.dingdongji.mod.client.particle.IonocraftBootsExhaustParticle;
 import com.dingdongji.mod.client.particle.NeutronBarrierParticle;
 import com.dingdongji.mod.init.ModParticles;
-import com.dingdongji.mod.item.ModComponents;
-import com.dingdongji.mod.item.ModItems;
-import com.dingdongji.mod.item.component.CreateTemplateMode;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 public class ClientSetupHandler {
    public static void onClientSetup(FMLClientSetupEvent event) {
-      event.enqueueWork(
-         () -> ItemProperties.register(
-             ModItems.CREATE_TEMPLATE.get(), ResourceLocation.fromNamespaceAndPath("dingdongji", "mode"), (stack, level, entity, seed) -> {
-                  CreateTemplateMode mode = (CreateTemplateMode)stack.get((DataComponentType)ModComponents.CREATE_TEMPLATE_MODE.get());
-                  if (mode == null) {
-                     mode = CreateTemplateMode.DEFAULT;
-                  }
-
-                  String var5 = mode.mode();
-
-                  return switch (var5) {
-                     case "alpha" -> 0.0F;
-                     case "beta" -> 1.0F;
-                     case "gamma" -> 2.0F;
-                     case "delta" -> 3.0F;
-                     case "epsilon" -> 4.0F;
-                     case "zeta" -> 5.0F;
-                     default -> 0.0F;
-                  };
-               }
-            )
-      );
+      // 创造模板形态切换在 26.1.2 中改由 assets/dingdongji/items/create_template.json
+      // 的 minecraft:component 选择属性（dingdongji:create_template_mode）直接驱动。
    }
 
    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {

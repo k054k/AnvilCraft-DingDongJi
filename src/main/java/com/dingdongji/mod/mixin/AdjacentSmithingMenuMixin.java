@@ -7,7 +7,7 @@ import com.dingdongji.mod.util.CreateTemplatePinOrder;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -63,10 +63,12 @@ public abstract class AdjacentSmithingMenuMixin {
             expansion.add(st);
          }
 
-         templates.remove(createIdx);
+         List<ItemStack> mutable = new ArrayList<>(templates);
+         mutable.remove(createIdx);
          // The authoritative (server) catalog always keeps the natural order;
          // client-side pinning is presentation-only (CreateTemplatePinOrder).
-         templates.addAll(createIdx, expansion);
+         mutable.addAll(createIdx, expansion);
+         field.set(this, mutable);
          Field dirtyField = clazz.getDeclaredField("templateDataDirty");
          dirtyField.setAccessible(true);
          dirtyField.setBoolean(this, true);
@@ -79,7 +81,9 @@ public abstract class AdjacentSmithingMenuMixin {
       at = {@At("TAIL")},
       remap = false
    )
-   private void ddj$applyClientPinOrder(CallbackInfo ci) {
+   private void ddj$applyClientPinOrder(
+      List<ItemStack> templates, List<Identifier> favorites, ItemStack borrowed, CallbackInfo ci
+   ) {
       // The field now holds the mapped natural-order list the screen renders.
       CreateTemplatePinOrder.onSynced(this);
    }

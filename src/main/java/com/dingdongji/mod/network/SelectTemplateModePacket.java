@@ -12,15 +12,15 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SelectTemplateModePacket(int containerId, String mode) implements CustomPacketPayload {
-   public static final Type<SelectTemplateModePacket> TYPE = new Type(ResourceLocation.parse("dingdongji:select_template_mode"));
-   private static final ResourceLocation CREATE_TEMPLATE_ID = ResourceLocation.parse("dingdongji:create_template");
+   public static final Type<SelectTemplateModePacket> TYPE = new Type(Identifier.parse("dingdongji:select_template_mode"));
+   private static final Identifier CREATE_TEMPLATE_ID = Identifier.parse("dingdongji:create_template");
    public static final StreamCodec<RegistryFriendlyByteBuf, SelectTemplateModePacket> STREAM_CODEC = StreamCodec.composite(
       ByteBufCodecs.VAR_INT, SelectTemplateModePacket::containerId, ByteBufCodecs.STRING_UTF8, SelectTemplateModePacket::mode, SelectTemplateModePacket::new
    );
@@ -51,7 +51,7 @@ public record SelectTemplateModePacket(int containerId, String mode) implements 
             String targetMode = isRoyal ? "alpha" : mode;
             if (!ModItems.isCreateTemplate(menu.getSlot(0).getItem())) {
                try {
-                  Method borrow = adj.getDeclaredMethod("borrowTemplate", ServerPlayer.class, ResourceLocation.class);
+                  Method borrow = adj.getDeclaredMethod("borrowTemplate", ServerPlayer.class, Identifier.class);
                   borrow.setAccessible(true);
                   borrow.invoke(menu, serverPlayer, CREATE_TEMPLATE_ID);
                } catch (Exception var15) {

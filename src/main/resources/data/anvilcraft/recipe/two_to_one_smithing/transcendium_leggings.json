@@ -1,35 +1,37 @@
 {
-  "type": "anvilcraft:two_to_one_smithing",
-  "inputs": [
-    {
-      "items": "dingdongji:ember_metal_leggings"
-    },
-    {
-      "items": "dingdongji:frost_metal_leggings"
-    }
-  ],
-  "material": {
-    "items": "anvilcraft:multiphase_transcendium"
-  },
-  "modifiers": [
-    {
-      "type": "anvilcraft:merge_data",
-      "types": [
-        {
-          "type": "anvilcraft:item_enchantments",
-          "component": "minecraft:enchantments",
-          "input": "input.0"
-        },
-        {
-          "type": "anvilcraft:item_enchantments",
-          "component": "minecraft:enchantments",
-          "input": "input.1"
-        }
-      ]
-    }
-  ],
-  "result": "dingdongji:transcendium_leggings",
-  "template": {
-    "items": "anvilcraft:two_to_one_smithing_template"
-  }
+    "type":  "anvilcraft:two_to_one_smithing",
+    "inputs":  [
+                   {
+                       "items":  "dingdongji:ember_metal_leggings"
+                   },
+                   {
+                       "items":  "dingdongji:frost_metal_leggings"
+                   }
+               ],
+    "material":  {
+                     "items":  "anvilcraft:multiphase_transcendium"
+                 },
+    "modifiers":  [
+                      {
+                          "type":  "anvilcraft:merge_data",
+                          "types":  [
+                                        {
+                                            "type":  "anvilcraft:item_enchantments",
+                                            "component":  "minecraft:enchantments",
+                                            "input":  "input.0"
+                                        },
+                                        {
+                                            "type":  "anvilcraft:item_enchantments",
+                                            "component":  "minecraft:enchantments",
+                                            "input":  "input.1"
+                                        }
+                                    ]
+                      }
+                  ],
+    "result":  {
+                   "id":  "dingdongji:transcendium_leggings"
+               },
+    "template":  {
+                     "items":  "anvilcraft:two_to_one_smithing_template"
+                 }
 }

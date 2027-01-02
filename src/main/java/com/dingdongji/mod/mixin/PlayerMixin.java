@@ -79,8 +79,8 @@ public abstract class PlayerMixin {
 
    /** 穿墙时 noPhysics 强制 onGround=false，豁免方块内部挖掘的非着地 ÷5 惩罚。 */
    @ModifyExpressionValue(
-      method = "getDestroySpeed",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;onGround()Z")
+      method = "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z")
    )
    private boolean ddj$noWallDigPenalty(boolean onGround) {
       if (onGround) {

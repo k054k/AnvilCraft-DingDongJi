@@ -13,9 +13,9 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -126,7 +126,7 @@ public final class GlowPhaseTracker {
       // Only the mcmeta resources are read here; the running clock is ticked
       // in onClientTickPost and intentionally never touches the atlas.
       try {
-         if (!event.getAtlas().location().equals(InventoryMenu.BLOCK_ATLAS)) {
+         if (!event.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS)) {
             return;
          }
 
@@ -150,7 +150,7 @@ public final class GlowPhaseTracker {
    }
 
    private static Timeline loadTimeline(Outline outline) {
-      ResourceLocation mcmeta = ResourceLocation.fromNamespaceAndPath(
+      Identifier mcmeta = Identifier.fromNamespaceAndPath(
          outline.namespace, "textures/" + outline.path + ".png.mcmeta"
       );
       Minecraft mc = Minecraft.getInstance();

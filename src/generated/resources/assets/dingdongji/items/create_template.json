@@ -1,0 +1,55 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dingdongji:item/create_template_alpha"
+        },
+        "when": "alpha"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dingdongji:item/create_template_beta"
+        },
+        "when": "beta"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dingdongji:item/create_template_gamma"
+        },
+        "when": "gamma"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dingdongji:item/create_template_delta"
+        },
+        "when": "delta"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dingdongji:item/create_template_epsilon"
+        },
+        "when": "epsilon"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "dingdongji:item/create_template_zeta"
+        },
+        "when": "zeta"
+      }
+    ],
+    "component": "dingdongji:create_template_mode",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "dingdongji:item/create_template"
+    },
+    "property": "minecraft:component"
+  }
+}

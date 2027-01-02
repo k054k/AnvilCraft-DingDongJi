@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LevelChunk.class)
 public abstract class LevelChunkMixin {
    @Inject(method = "setBlockState", at = @At("HEAD"), cancellable = true)
-   private void dingdongji$freezeBeamLockedBlock(BlockPos pos, BlockState newState, boolean isMoving,
+   private void dingdongji$freezeBeamLockedBlock(BlockPos pos, BlockState newState, int flags,
       CallbackInfoReturnable<BlockState> cir) {
       Level level = ((LevelChunk) (Object) this).getLevel();
       if (!(level instanceof ServerLevel)) {

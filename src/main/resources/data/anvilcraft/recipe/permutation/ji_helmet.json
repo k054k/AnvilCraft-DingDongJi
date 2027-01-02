@@ -7,7 +7,9 @@
                         "material":  {
                                          "type":  "anvilcraft:empty"
                                      },
-                        "result":  "minecraft:golden_helmet"
+                        "result":  {
+                                       "id":  "minecraft:golden_helmet"
+                                   }
                     }
                 ],
     "type":  "anvilcraft:permutation"

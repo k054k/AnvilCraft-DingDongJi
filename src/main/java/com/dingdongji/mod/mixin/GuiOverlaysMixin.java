@@ -1,8 +1,8 @@
 package com.dingdongji.mod.mixin;
 
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,11 +19,11 @@ import static com.dingdongji.mod.client.ClientArmorChecks.hasFullTranscendiumSet
  */
 @Mixin(Gui.class)
 public abstract class GuiOverlaysMixin {
-   private static final ResourceLocation POWDER_SNOW_OUTLINE =
-      ResourceLocation.withDefaultNamespace("textures/misc/powder_snow_outline.png");
+   private static final Identifier POWDER_SNOW_OUTLINE =
+      Identifier.withDefaultNamespace("textures/misc/powder_snow_outline.png");
 
-   @Inject(method = "renderTextureOverlay", at = @At("HEAD"), cancellable = true)
-   private void ddj$cancelPowderSnowOverlay(GuiGraphics guiGraphics, ResourceLocation location, float alpha, CallbackInfo ci) {
+   @Inject(method = "extractTextureOverlay", at = @At("HEAD"), cancellable = true)
+   private void ddj$cancelPowderSnowOverlay(GuiGraphicsExtractor guiGraphics, Identifier location, float alpha, CallbackInfo ci) {
       if (POWDER_SNOW_OUTLINE.equals(location)
             && (hasFullFrostSet() || hasFullTranscendiumSet())) {
          ci.cancel();

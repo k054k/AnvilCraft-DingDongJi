@@ -1,25 +1,40 @@
 package com.dingdongji.mod.client;
 
+import com.dingdongji.mod.KryptonMod;
 import com.dingdongji.mod.block.ModBlocks;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -29,28 +44,20 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
-import net.minecraft.client.renderer.RenderType.CompositeState;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
  * 附魔重质金块的世界附魔光效（完全独立于本体 EnchantedGoldBlockGlints）。
  *
- * <p>两个问题的修复：
+ * <p>双 pass 剔除镂空光效：
  * <ul>
- *   <li>重进世界光效消失：位置集合自维护——区块加载时扫描 + 每 20 tick
- *             对玩家身边 5×5 区块做增量扫描（section 调色盘预判），不再依赖
- *             本体 scanChunk 的 solid 层优化；</li>
- *   <li>镂空处也铺满光：双 pass——pass A 用 cutout shader 绘制模型几何
- *       只写深度（贴图 alpha 镂空像素 discard，不写深度）；pass B 用
- *       SheetedDecal 贴 glint，深度测试为 EQUAL，于是只有贴图不透明像素
- *       处的几何面深度相等、光效通过，镂空处深度是后方地形、光效被剔除。</li>
+ *   <li>pass A：cutout 模型几何只写深度（WRITE_NONE + 多边形偏移 -4/-6）；</li>
+ *   <li>pass B：SheetedDecal 贴 glint，EQUAL 深度测试 + 相同偏移，只在 pass A 写入深度的像素处显示。</li>
  * </ul>
  */
-@EventBusSubscriber({Dist.CLIENT})
+@EventBusSubscriber(value = Dist.CLIENT, modid = KryptonMod.MOD_ID)
 public final class EnchantedHeavyGoldGlints {
    private static final int FULL_LIGHT = 15728880;
    private static final float GLINT_TEXTURE_SCALE = 0.0078125F;
@@ -59,66 +66,63 @@ public final class EnchantedHeavyGoldGlints {
    private static final int RESCAN_RADIUS_CHUNKS = 2;
 
    private static final LongSet POSITIONS = new LongOpenHashSet();
+   private static final List<BlockStateModelPart> SCRATCH_PARTS = new ArrayList<>();
    private static ClientLevel trackedLevel;
    private static int tickCounter;
 
-   /** 行走/转镜头时不闪烁的深多边形偏移：区块地形与覆盖层顶点管线不同，
-    * 深度存在 1 ulp 级误差，偏移量需显著大于该误差（-4/-6 远大于
-    * VIEW_OFFSET_Z_LAYERING 的 -1/-10 组合中的有效偏移）。 */
-   private static final RenderStateShard.LayeringStateShard DDJ_POLYGON_OFFSET =
-      new RenderStateShard.LayeringStateShard(
-         "ddj_polygon_offset",
-         () -> {
-            com.mojang.blaze3d.platform.GlStateManager._polygonOffset(-4.0F, -6.0F);
-            com.mojang.blaze3d.platform.GlStateManager._enablePolygonOffset();
-         },
-         () -> {
-            com.mojang.blaze3d.platform.GlStateManager._polygonOffset(0.0F, 0.0F);
-            com.mojang.blaze3d.platform.GlStateManager._disablePolygonOffset();
-         }
-      );
-
    /** pass A：cutout 模型几何只写深度，镂空像素随 shader discard 不写深度。 */
-   private static final RenderType DEPTH_MASK = RenderType.create(
-      "ddj_enchanted_heavy_gold_depth",
-      com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK,
-      com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
-      2097152,
-      false,
-      false,
-      CompositeState.builder()
-         .setShaderState(new RenderStateShard.ShaderStateShard(
-            net.minecraft.client.renderer.GameRenderer::getRendertypeCutoutShader))
-         .setTextureState(new TextureStateShard(InventoryMenu.BLOCK_ATLAS, false, false))
-         .setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
-         .setLightmapState(RenderStateShard.LIGHTMAP)
-         .setWriteMaskState(new RenderStateShard.WriteMaskStateShard(false, true))
-         .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
-         .setLayeringState(DDJ_POLYGON_OFFSET)
-         .createCompositeState(false)
-   );
+   public static final RenderPipeline DEPTH_MASK_PIPELINE = RenderPipelines.CUTOUT_BLOCK.toBuilder()
+      .withLocation(KryptonMod.of("pipeline/enchanted_heavy_gold_depth"))
+      .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE))
+      .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -4.0F, -6.0F))
+      .build();
 
    /** pass B：glint 贴片，EQUAL 深度测试——只在 pass A 写入了深度的像素上显示。 */
-   private static final RenderType GLINT = RenderType.create(
-      "ddj_enchanted_heavy_gold_glint",
-      com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX,
-      com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
-      2097152,
-      false,
-      false,
-      CompositeState.builder()
-         .setShaderState(RenderStateShard.RENDERTYPE_GLINT_SHADER)
-         .setTextureState(new TextureStateShard(ItemRenderer.ENCHANTED_GLINT_ITEM, true, false))
-         .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-         .setCullState(RenderStateShard.NO_CULL)
-         .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
-         .setTransparencyState(RenderStateShard.GLINT_TRANSPARENCY)
-         .setTexturingState(RenderStateShard.GLINT_TEXTURING)
-         // 与 pass A 同一偏移：两 pass 顶点与偏移完全一致，深度位级相等，
-         // EQUAL 测试稳定通过（不动与移动都不闪）。
-         .setLayeringState(DDJ_POLYGON_OFFSET)
-         .createCompositeState(false)
-   );
+   public static final RenderPipeline GLINT_PIPELINE = RenderPipeline.builder(
+         RenderPipelines.MATRICES_PROJECTION_SNIPPET,
+         RenderPipelines.FOG_SNIPPET,
+         RenderPipelines.GLOBALS_SNIPPET
+      )
+      .withLocation(KryptonMod.of("pipeline/enchanted_heavy_gold_glint"))
+      .withVertexShader("core/glint")
+      .withFragmentShader("core/glint")
+      .withSampler("Sampler0")
+      .withCull(false)
+      .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
+      .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+      .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false, -4.0F, -6.0F))
+      .build();
+
+   private static RenderType depthMask;
+   private static RenderType glint;
+
+   private static RenderType depthMaskRenderType() {
+      if (depthMask == null) {
+         depthMask = RenderType.create(
+            "ddj_enchanted_heavy_gold_depth",
+            RenderSetup.builder(DEPTH_MASK_PIPELINE)
+               .withTexture("Sampler0", Sheets.BLOCKS_MAPPER.sheet())
+               .useLightmap()
+               .bufferSize(2097152)
+               .createRenderSetup()
+         );
+      }
+      return depthMask;
+   }
+
+   private static RenderType glintRenderType() {
+      if (glint == null) {
+         glint = RenderType.create(
+            "ddj_enchanted_heavy_gold_glint",
+            RenderSetup.builder(GLINT_PIPELINE)
+               .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
+               .setTextureTransform(TextureTransform.GLINT_TEXTURING)
+               .bufferSize(2097152)
+               .createRenderSetup()
+         );
+      }
+      return glint;
+   }
 
    private EnchantedHeavyGoldGlints() {
    }
@@ -133,7 +137,7 @@ public final class EnchantedHeavyGoldGlints {
 
    /** 玩家放下附魔重质金块：立即收录位置，不等下一个 20 tick 重扫周期。 */
    @SubscribeEvent
-   public static void onBlockPlaced(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+   public static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
       if (event.getLevel() instanceof ClientLevel clientLevel
          && event.getPlacedBlock().is(ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get())) {
          ensureLevel(clientLevel);
@@ -154,11 +158,11 @@ public final class EnchantedHeavyGoldGlints {
       if (mc.player == null) {
          return;
       }
-      ChunkPos center = new ChunkPos(mc.player.blockPosition());
+      ChunkPos center = ChunkPos.containing(mc.player.blockPosition());
       for (int dx = -RESCAN_RADIUS_CHUNKS; dx <= RESCAN_RADIUS_CHUNKS; dx++) {
          for (int dz = -RESCAN_RADIUS_CHUNKS; dz <= RESCAN_RADIUS_CHUNKS; dz++) {
-            int cx = center.x + dx;
-            int cz = center.z + dz;
+            int cx = center.x() + dx;
+            int cz = center.z() + dz;
             if (clientLevel.getChunkSource().hasChunk(cx, cz)) {
                LevelChunk chunk = clientLevel.getChunk(cx, cz);
                scanChunk(clientLevel, chunk);
@@ -186,7 +190,7 @@ public final class EnchantedHeavyGoldGlints {
    /** section 调色盘预判：只有可能包含重金块的段才逐方块遍历。 */
    private static void scanChunk(ClientLevel level, LevelChunk chunk) {
       Block block = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
-      int minY = level.getMinBuildHeight() >> 4;
+      int minSectionY = level.getMinSectionY();
       LevelChunkSection[] sections = chunk.getSections();
       for (int i = 0; i < sections.length; i++) {
          LevelChunkSection section = sections[i];
@@ -195,7 +199,7 @@ public final class EnchantedHeavyGoldGlints {
          }
          int baseX = chunk.getPos().getMinBlockX();
          int baseZ = chunk.getPos().getMinBlockZ();
-         int baseY = (minY + i) << 4;
+         int baseY = (minSectionY + i) << 4;
          for (int x = 0; x < 16; x++) {
             for (int y = 0; y < 16; y++) {
                for (int z = 0; z < 16; z++) {
@@ -209,8 +213,8 @@ public final class EnchantedHeavyGoldGlints {
    }
 
    @SubscribeEvent
-   public static void onRenderLevel(RenderLevelStageEvent event) {
-      if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || POSITIONS.isEmpty()) {
+   public static void onRenderLevel(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+      if (POSITIONS.isEmpty()) {
          return;
       }
       Minecraft mc = Minecraft.getInstance();
@@ -219,76 +223,95 @@ public final class EnchantedHeavyGoldGlints {
          return;
       }
       Block block = ModBlocks.ENCHANTED_HEAVY_GOLD_BLOCK.get();
-      BlockRenderDispatcher dispatcher = mc.getBlockRenderer();
-      Vec3 camPos = event.getCamera().getPosition();
-      PoseStack pose = event.getPoseStack();
+      Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;
       MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
       RandomSource random = RandomSource.create(42L);
+      QuadInstance quadInstance = new QuadInstance();
+      quadInstance.setColor(-1);
+      quadInstance.setLightCoords(FULL_LIGHT);
+      quadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
 
-      LongOpenHashSet removed = new LongOpenHashSet();
-      for (long posLong : POSITIONS) {
-         BlockPos pos = BlockPos.of(posLong);
-         BlockState state = level.getBlockState(pos);
-         if (!state.is(block)) {
-            removed.add(posLong);
-            continue;
+      var matrices = RenderSystem.getModelViewStack();
+      matrices.pushMatrix().identity();
+      PoseStack pose = new PoseStack();
+      pose.mulPose(event.getModelViewMatrix());
+
+      try {
+         LongOpenHashSet removed = new LongOpenHashSet();
+         for (long posLong : POSITIONS) {
+            BlockPos pos = BlockPos.of(posLong);
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(block)) {
+               removed.add(posLong);
+               continue;
+            }
+            if (Vec3.atCenterOf(pos).distanceToSqr(camPos) > RENDER_DISTANCE_SQR) {
+               continue;
+            }
+
+            SCRATCH_PARTS.clear();
+            random.setSeed(42L);
+            mc.getModelManager().getBlockStateModelSet().get(state)
+               .collectParts(level, pos, state, random, SCRATCH_PARTS);
+
+            pose.pushPose();
+            pose.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
+
+            // pass A：模型几何（cutout 层）只写深度
+            RenderType depthMaskType = depthMaskRenderType();
+            VertexConsumer depthConsumer = buffers.getBuffer(depthMaskType);
+            forEachVisibleQuad(SCRATCH_PARTS, state, level, pos,
+               quad -> depthConsumer.putBakedQuad(pose.last(), quad, quadInstance));
+            buffers.endBatch(depthMaskType);
+
+            // pass B：沿模型 quad 贴 glint，EQUAL 深度测试在镂空像素处失败
+            RenderType glintType = glintRenderType();
+            VertexConsumer glintConsumer = new SheetedDecalTextureGenerator(
+               buffers.getBuffer(glintType), pose.last(), GLINT_TEXTURE_SCALE);
+            forEachVisibleQuad(SCRATCH_PARTS, state, level, pos,
+               quad -> emitGlintQuad(pose.last(), glintConsumer, quad));
+            buffers.endBatch(glintType);
+
+            pose.popPose();
          }
-         if (Vec3.atCenterOf(pos).distanceToSqr(camPos) > RENDER_DISTANCE_SQR) {
-            continue;
-         }
-
-         var model = dispatcher.getBlockModel(state);
-         pose.pushPose();
-         pose.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
-
-         // pass A：模型几何（cutout 层）只写深度
-         VertexConsumer depthConsumer = buffers.getBuffer(DEPTH_MASK);
-         forEachQuad(model, state, level, pos, random, pose.last(),
-            (quad, poseEntry) -> depthConsumer.putBulkData(poseEntry, quad,
-               1.0F, 1.0F, 1.0F, 1.0F, FULL_LIGHT, OverlayTexture.NO_OVERLAY));
-         buffers.endBatch(DEPTH_MASK);
-
-         // pass B：沿模型 quad 贴 glint，EQUAL 深度测试在镂空像素处失败
-         VertexConsumer glintConsumer = new SheetedDecalTextureGenerator(
-            buffers.getBuffer(GLINT), pose.last(), GLINT_TEXTURE_SCALE);
-         forEachQuad(model, state, level, pos, random, pose.last(),
-            (quad, poseEntry) -> glintConsumer.putBulkData(poseEntry, quad,
-               1.0F, 1.0F, 1.0F, 1.0F, FULL_LIGHT, OverlayTexture.NO_OVERLAY));
-         buffers.endBatch(GLINT);
-
-         pose.popPose();
+         POSITIONS.removeAll(removed);
+      } finally {
+         matrices.popMatrix();
       }
-      POSITIONS.removeAll(removed);
    }
 
    private interface QuadConsumer {
-      void accept(BakedQuad quad, PoseStack.Pose pose);
+      void accept(BakedQuad quad);
    }
 
-   /** 与本体一致：6 个可见面 + 无方向 quad；使用 cutout 层取重金块模型面片。 */
-   private static void forEachQuad(
-      net.minecraft.client.resources.model.BakedModel model,
+   private static void forEachVisibleQuad(
+      List<BlockStateModelPart> parts,
       BlockState state,
-      Level level,
+      ClientLevel level,
       BlockPos pos,
-      RandomSource random,
-      PoseStack.Pose poseEntry,
       QuadConsumer out
    ) {
-      for (Direction direction : Direction.values()) {
-         if (!net.minecraft.world.level.block.Block.shouldRenderFace(
-            state, level, pos, direction, pos.relative(direction))) {
-            continue;
+      for (BlockStateModelPart part : parts) {
+         for (Direction direction : Direction.values()) {
+            if (!Block.shouldRenderFace(level, pos, state, level.getBlockState(pos.relative(direction)), direction)) {
+               continue;
+            }
+            for (BakedQuad quad : part.getQuads(direction)) {
+               out.accept(quad);
+            }
          }
-         random.setSeed(42L);
-         for (BakedQuad quad : model.getQuads(
-            state, direction, random, ModelData.EMPTY, RenderType.cutout())) {
-            out.accept(quad, poseEntry);
+         for (BakedQuad quad : part.getQuads(null)) {
+            out.accept(quad);
          }
       }
-      random.setSeed(42L);
-      for (BakedQuad quad : model.getQuads(state, null, random, ModelData.EMPTY, RenderType.cutout())) {
-         out.accept(quad, poseEntry);
+   }
+
+   private static void emitGlintQuad(PoseStack.Pose pose, VertexConsumer vertices, BakedQuad quad) {
+      var normal = quad.direction().getUnitVec3i();
+      for (int index = 0; index < 4; index++) {
+         var point = quad.position(index);
+         vertices.addVertex(pose, point.x(), point.y(), point.z())
+            .setNormal(pose, normal.getX(), normal.getY(), normal.getZ());
       }
    }
 }

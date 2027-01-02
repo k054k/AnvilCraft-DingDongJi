@@ -8,18 +8,14 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -36,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 )
 public abstract class TranscendenceSmithingMenuMixin {
    @Unique
-   private static final ResourceLocation CREATE_TEMPLATE_ID = ResourceLocation.parse("dingdongji:create_template");
+   private static final Identifier CREATE_TEMPLATE_ID = Identifier.parse("dingdongji:create_template");
 
    @Inject(
       method = {"refreshTemplateCatalog"},
@@ -55,7 +51,7 @@ public abstract class TranscendenceSmithingMenuMixin {
          int createIdx = -1;
 
          for (int i = 0; i < templates.size(); i++) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(templates.get(i).getItem());
+            Identifier id = BuiltInRegistries.ITEM.getKey(templates.get(i).getItem());
             if (CREATE_TEMPLATE_ID.equals(id)) {
                createIdx = i;
                break;
@@ -200,18 +196,29 @@ public abstract class TranscendenceSmithingMenuMixin {
          Field rf = clazz.getDeclaredField("royalFrostInputs");
          rf.setAccessible(true);
          Container inputs = (Container)rf.get(this);
+         Field ff = clazz.getDeclaredField("frostRecipes");
+         ff.setAccessible(true);
+         @SuppressWarnings("unchecked")
+         List<RecipeHolder<?>> frostRecipes = (List<RecipeHolder<?>>)ff.get(this);
          Class<?> inputCls = Class.forName("dev.dubhe.anvilcraft.recipe.frost.FrostSmithingRecipeInput");
          Object input = inputCls.getConstructor(ItemStack.class, ItemStack.class, ItemStack.class).newInstance(sel, inputs.getItem(0), inputs.getItem(1));
+         Class<?> targetRecipeCls = Class.forName(
+            isPermutation
+               ? "dev.dubhe.anvilcraft.recipe.frost.PermutationRecipe"
+               : "dev.dubhe.anvilcraft.recipe.frost.DeformationRecipe"
+         );
          Method setFrost = clazz.getDeclaredMethod("setFrostResult", RecipeHolder.class, inputCls);
          setFrost.setAccessible(true);
-         Class<?> modRecipeTypes = Class.forName("dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes");
-         Object holder = isPermutation ? modRecipeTypes.getField("PERMUTATION_TYPE").get(null) : modRecipeTypes.getField("DEFORMATION_TYPE").get(null);
-         Object type = holder.getClass().getMethod("get").invoke(holder);
-         RecipeManager rm = level.getRecipeManager();
-         Method getRecipesFor = RecipeManager.class.getMethod("getRecipesFor", RecipeType.class, RecipeInput.class, Level.class);
-         List matches = (List)getRecipesFor.invoke(rm, type, input, level);
-         if (!matches.isEmpty()) {
-            setFrost.invoke(this, matches.get(0), input);
+         for (RecipeHolder<?> holder : frostRecipes) {
+            Object recipe = holder.value();
+            if (!targetRecipeCls.isInstance(recipe)) {
+               continue;
+            }
+            Method matchesMethod = recipe.getClass().getMethod("matches", inputCls, Level.class);
+            if (Boolean.TRUE.equals(matchesMethod.invoke(recipe, input, level))) {
+               setFrost.invoke(this, holder, input);
+               break;
+            }
          }
 
          ci.cancel();
@@ -254,7 +261,7 @@ public abstract class TranscendenceSmithingMenuMixin {
       cancellable = true,
       remap = false
    )
-   private void ddj$stillValidHandheld(CallbackInfoReturnable<Boolean> cir) {
+   private void ddj$stillValidHandheld(Player player, CallbackInfoReturnable<Boolean> cir) {
       try {
          Field af = Class.forName("dev.dubhe.anvilcraft.inventory.TranscendenceSmithingMenu").getDeclaredField("access");
          af.setAccessible(true);
@@ -280,7 +287,7 @@ public abstract class TranscendenceSmithingMenuMixin {
          Class<?> clazz = Class.forName("dev.dubhe.anvilcraft.inventory.TranscendenceSmithingMenu");
          Field af = clazz.getDeclaredField("access");
          af.setAccessible(true);
-         if (af.get(this) != ContainerLevelAccess.NULL || player.level().isClientSide) {
+         if (af.get(this) != ContainerLevelAccess.NULL || player.level().isClientSide()) {
             return;
          }
 
