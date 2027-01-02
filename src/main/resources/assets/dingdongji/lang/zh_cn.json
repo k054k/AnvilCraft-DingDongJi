@@ -127,5 +127,9 @@
   "advancements.dingdongji.all_ji.title": "叽叽叽！",
   "advancements.dingdongji.all_ji.description": "§e获得所有叽物品",
   "advancements.dingdongji.anchored_beacon.title": "注入知识之力",
-  "advancements.dingdongji.anchored_beacon.description": "使用附魔金转化信标"
+  "advancements.dingdongji.anchored_beacon.description": "使用附魔金转化信标",
+  "entity.dingdongji.phantom_decoy": "幻灵替身",
+  "config.jade.plugin_dingdongji.supercooled_duration": "过冷倒计时",
+  "config.jade.plugin_dingdongji.frost_metal_heat_tier": "浮霜金属温度等级",
+  "config.jade.plugin_dingdongji.cursed_heavy_gold_enchant_power": "重质诅咒金块附魔能力"
 }
